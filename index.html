@@ -34,6 +34,7 @@
       }
     </script>
     <link rel="stylesheet" href="./app.css" />
+    <link rel="stylesheet" href="./advent-rewards.css" />
   </head>
   <body>
     <aside class="global-announcement" id="globalAnnouncement" role="status" aria-live="polite" hidden>
@@ -177,6 +178,9 @@
             <button class="home-app" type="button" data-app-id="christmas" data-page="christmas" aria-label="Open Christmas">
               <span class="home-app-icon home-app-christmas" aria-hidden="true">🎄</span><span class="home-app-label">Christmas</span>
             </button>
+            <button class="home-app" type="button" data-app-id="snoopy-fishing" data-page="snoopy-fishing" aria-label="Open Snoopy Fishing">
+              <span class="home-app-icon home-app-snoopy" aria-hidden="true">🐾</span><span class="home-app-label">Snoopy Fishing</span>
+            </button>
             <button class="home-app" type="button" data-app-id="topps" data-page="topps" data-app-url="./topps.html" aria-label="Open Topps">
               <span class="home-app-icon home-app-topps" aria-hidden="true">TOPPS</span><span class="home-app-label">Topps</span>
             </button>
@@ -185,6 +189,9 @@
             </button>
             <button class="home-app" type="button" data-app-id="auto-clicker" data-page="auto-clicker" data-app-url="./autoclicker.html" aria-label="Open Auto Clicker">
               <span class="home-app-icon" aria-hidden="true">🖱️</span><span class="home-app-label">Auto Clicker</span>
+            </button>
+            <button class="home-app" type="button" data-app-id="college-football" data-page="college-football" data-app-url="./college-football.html" aria-label="Open College Football">
+              <span class="home-app-icon home-app-football" aria-hidden="true">🏈</span><span class="home-app-label">College Football</span>
             </button>
             <button class="home-app" type="button" data-app-id="advent-calendar" data-page="advent-calendar" data-app-url="./christmas.html?app=advent" aria-label="Open Advent Calendar" hidden>
               <span class="home-app-icon home-app-advent" aria-hidden="true">📅</span><span class="home-app-label">Advent Calendar</span>
@@ -597,6 +604,25 @@
               <strong id="profileBlookScore">0</strong>
               <p id="profileScoreCaption">Collectibles, rarity, fishing, Advent rewards, and Geometry Dash levels all count.</p>
             </section>
+            <section class="profile-home-section" aria-labelledby="profileHomeHeading">
+              <div class="profile-home-heading">
+                <div>
+                  <p class="eyebrow">YOUR LITTLE CORNER</p>
+                  <h3 id="profileHomeHeading">Home</h3>
+                </div>
+                <button class="account-button" id="profileSnoopyFishButton" type="button">Visit Snoopy Fishing</button>
+              </div>
+              <article class="snoopy-pet-card" id="profileSnoopyPet">
+                <p class="profile-rank-empty" id="profileSnoopyPetEmpty">Sign in and catch something in Snoopy Fishing to choose a pet.</p>
+                <div class="snoopy-pet-display" id="profileSnoopyPetDisplay" hidden></div>
+              </article>
+              <section class="profile-rank-collection" aria-labelledby="profileSnoopyKeepsakesHeading">
+                <h3 id="profileSnoopyKeepsakesHeading">Keepsakes</h3>
+                <p class="profile-rank-empty" id="profileSnoopyKeepsakesEmpty">Your Snoopy Fishing keepsakes will appear here.</p>
+                <div class="snoopy-keepsake-grid" id="profileSnoopyKeepsakes"></div>
+                <p class="page-status" id="profileSnoopyStatus" role="status" aria-live="polite"></p>
+              </section>
+            </section>
             <div class="profile-upload-controls">
               <label class="account-button" id="profileAvatarUploadLabel" for="profileAvatarInput">Upload profile picture</label>
               <input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" />
@@ -727,6 +753,46 @@
             <p class="emoji-fishing-status" id="emojiFishingStatus" role="status" aria-live="polite">Sign in to save your emoji collection.</p>
             <div class="emoji-grid" id="emojiCollection"></div>
             <p class="page-status" id="emojiStatus" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+
+        <section class="page-content app-page snoopy-fishing-page" id="snoopyFishingPage" hidden>
+          <header class="seasonal-heading">
+            <p class="eyebrow" id="snoopyPageEyebrow"><span class="eyebrow-star">✳</span> COUNTING DOWN TO SNOOPY FISHING</p>
+            <h1>Snoopy Fishing<span class="heading-period">.</span></h1>
+            <p class="welcome-subtitle" id="snoopyPageSubtitle">A new little adventure is on its way.</p>
+          </header>
+          <div class="snoopy-lights" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="snoopy-countdown-grid" id="snoopyCountdownGrid">
+            <article class="snoopy-countdown-card" id="snoopyCountdown" aria-labelledby="snoopyCountdownTitle">
+              <h2 id="snoopyCountdownTitle">Snoopy Fishing update</h2>
+              <p class="snoopy-countdown-label">December 10, 2026</p>
+              <div class="snoopy-countdown-units" role="timer" aria-label="Time until Snoopy Fishing launches">
+                <span><strong id="snoopyCountdownDays">0</strong><small>Days</small></span>
+                <span><strong id="snoopyCountdownHours">00</strong><small>Hours</small></span>
+                <span><strong id="snoopyCountdownMinutes">00</strong><small>Minutes</small></span>
+                <span><strong id="snoopyCountdownSeconds">00</strong><small>Seconds</small></span>
+              </div>
+              <p class="snoopy-countdown-message">Check back on launch day to cast your line!</p>
+            </article>
+          </div>
+          <section class="snoopy-fishing-card" id="snoopyFishingPanel" aria-label="Snoopy Fishing" hidden>
+            <div class="snoopy-fishing-intro">
+              <span class="snoopy-countdown-icon" aria-hidden="true">🎣</span>
+              <div>
+                <p class="eyebrow">THE POND IS OPEN</p>
+                <h2>What will you catch?</h2>
+                <p>Every cast brings a new friend or keepsake. Duplicates add to your collection.</p>
+              </div>
+            </div>
+            <div class="snoopy-odds-grid" id="snoopyOddsGrid" aria-label="Catch odds"></div>
+            <button class="primary-button snoopy-fish-button" id="snoopyFishButton" type="button">Cast your line</button>
+            <p class="snoopy-fishing-status" id="snoopyFishingStatus" role="status" aria-live="polite"></p>
           </section>
         </section>
 
@@ -1098,6 +1164,25 @@
             <span></span><span></span><span></span><span></span><span></span><span></span>
             <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
+          <div class="christmas-snowfall" aria-hidden="true">
+            <span style="--snow-left:4%;--snow-delay:-2s;--snow-size:18px">❄</span>
+            <span style="--snow-left:14%;--snow-delay:-8s;--snow-size:12px">•</span>
+            <span style="--snow-left:24%;--snow-delay:-5s;--snow-size:22px">❅</span>
+            <span style="--snow-left:35%;--snow-delay:-11s;--snow-size:14px">•</span>
+            <span style="--snow-left:46%;--snow-delay:-3s;--snow-size:20px">❆</span>
+            <span style="--snow-left:57%;--snow-delay:-9s;--snow-size:13px">•</span>
+            <span style="--snow-left:68%;--snow-delay:-6s;--snow-size:21px">❄</span>
+            <span style="--snow-left:79%;--snow-delay:-12s;--snow-size:15px">•</span>
+            <span style="--snow-left:91%;--snow-delay:-4s;--snow-size:19px">❅</span>
+          </div>
+          <div class="christmas-village" aria-hidden="true">
+            <div class="christmas-village-sun"></div>
+            <div class="christmas-house"><span class="house-roof"></span><span class="house-window"></span></div>
+            <div class="christmas-house small"><span class="house-roof"></span><span class="house-window"></span></div>
+            <div class="christmas-pine pine-left"><span>◆</span><span>◆</span><span>◆</span></div>
+            <div class="christmas-pine pine-right"><span>◆</span><span>◆</span><span>◆</span></div>
+            <div class="christmas-train"><span>●</span><span>🚂</span><span>▰</span><span>▰</span></div>
+          </div>
           <div class="christmas-countdown-grid">
             <article class="christmas-countdown-card" aria-labelledby="christmasCountdownTitle">
               <h2 id="christmasCountdownTitle">Christmas Day</h2>
@@ -1122,7 +1207,99 @@
               <p class="christmas-countdown-message" id="adventCountdownMessage" role="status" hidden></p>
             </article>
           </div>
-          <p class="christmas-page-note">The Advent Calendar update is planned for December 1, 2026.</p>
+          <section class="christmas-extras" aria-label="Christmas activities">
+            <article class="christmas-feature-card christmas-daily-card">
+              <div class="christmas-card-heading">
+                <div>
+                  <p class="christmas-card-kicker">TODAY'S HOLIDAY TASK</p>
+                  <h2>Daily gift quest</h2>
+                </div>
+                <span class="christmas-streak" id="christmasQuestStreak">0 day streak</span>
+              </div>
+              <p id="christmasQuestCopy">Complete today's cheerful challenge to light the next ornament.</p>
+              <div class="christmas-quest-progress" role="progressbar" aria-label="Daily gift quest progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="christmasQuestProgress"></span>
+              </div>
+              <button class="christmas-action-button" id="christmasQuestButton" type="button">Light today's ornament</button>
+            </article>
+
+            <article class="christmas-feature-card christmas-santa-card">
+              <div>
+                <p class="christmas-card-kicker">NORTH POLE SURPRISE</p>
+                <h2>Santa’s sack</h2>
+              </div>
+              <div class="christmas-sack" aria-hidden="true"><span>🎅</span></div>
+              <p id="christmasSackCopy">Open the sack for a surprise ornament, catch, or festive message.</p>
+              <button class="christmas-action-button gold" id="christmasSackButton" type="button">Open the sack</button>
+            </article>
+
+            <article class="christmas-feature-card christmas-game-card">
+              <div class="christmas-card-heading">
+                <div>
+                  <p class="christmas-card-kicker">MINI-GAME</p>
+                  <h2>Match the ornaments</h2>
+                </div>
+                <span class="christmas-game-score" id="christmasGameMoves">0 moves</span>
+              </div>
+              <div class="christmas-memory-grid" id="christmasMemoryGrid" aria-label="Christmas matching game"></div>
+              <button class="christmas-action-button" id="christmasGameReset" type="button">Shuffle again</button>
+            </article>
+
+            <article class="christmas-feature-card christmas-music-card">
+              <div>
+                <p class="christmas-card-kicker">SEASONAL SOUNDS</p>
+                <h2>Christmas chimes</h2>
+              </div>
+              <p>Soft, generated bell chimes with no copyrighted music or downloads.</p>
+              <button class="christmas-action-button" id="christmasMusicButton" type="button" aria-pressed="false">Play chimes</button>
+            </article>
+
+            <article class="christmas-feature-card christmas-letter-card">
+              <div>
+                <p class="christmas-card-kicker">NORTH POLE POST</p>
+                <h2>Write to Santa</h2>
+              </div>
+              <p>Seal a little wish and keep it safe in your holiday letter box.</p>
+              <label class="christmas-letter-label" for="christmasWish">Your wish</label>
+              <textarea id="christmasWish" maxlength="180" placeholder="Dear Santa…"></textarea>
+              <button class="christmas-action-button gold" id="christmasWishButton" type="button">Seal & send</button>
+              <p class="christmas-letter-status" id="christmasWishStatus" role="status"></p>
+            </article>
+
+            <article class="christmas-feature-card christmas-ornament-card">
+              <div class="christmas-card-heading">
+                <div>
+                  <p class="christmas-card-kicker">TREE WORKSHOP</p>
+                  <h2>Design an ornament</h2>
+                </div>
+                <span class="christmas-game-score" id="christmasOrnamentName">Custom</span>
+              </div>
+              <div class="christmas-ornament-preview" id="christmasOrnamentPreview" aria-label="Ornament preview"><span>★</span></div>
+              <div class="christmas-ornament-options" aria-label="Ornament styles">
+                <button type="button" data-ornament="classic" aria-label="Classic red ornament">🔴</button>
+                <button type="button" data-ornament="gold" aria-label="Golden ornament">🟡</button>
+                <button type="button" data-ornament="snow" aria-label="Snowy ornament">❄️</button>
+                <button type="button" data-ornament="candy" aria-label="Candy cane ornament">🍬</button>
+                <button type="button" data-ornament="tree" aria-label="Christmas tree ornament">🎄</button>
+              </div>
+              <button class="christmas-action-button" id="christmasOrnamentSave" type="button">Hang my ornament</button>
+            </article>
+
+            <article class="christmas-feature-card christmas-apps-card">
+              <div>
+                <p class="christmas-card-kicker">EXPLORE THE HOLIDAYS</p>
+                <h2>Christmas hub</h2>
+              </div>
+              <div class="christmas-app-links">
+                <a href="./christmas.html?app=advent">📅<span>Advent Calendar</span></a>
+                <a href="./christmas.html?app=fishing">🎣<span>Holiday Fishing</span></a>
+                <a href="./christmas.html?app=shop">🛍️<span>Holiday Shop</span></a>
+                <a href="./christmas.html?app=colors">🎨<span>Text Colors</span></a>
+                <a href="./christmas.html?app=tree">🎄<span>Christmas Tree</span></a>
+              </div>
+            </article>
+          </section>
+          <p class="christmas-page-note">Christmas surprises, streaks, and mini-game progress are saved on this device.</p>
         </section>
 
         <section class="page-content app-page" id="browserAppearancePage" hidden>

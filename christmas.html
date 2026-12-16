@@ -7,6 +7,7 @@
   <title>Christmas · Holiday</title>
   <link rel="stylesheet" href="/autoclicker.css" />
   <link rel="stylesheet" href="./legendary-celebration.css" />
+  <link rel="stylesheet" href="./advent-rewards.css" />
   <style>
     :root {
       color-scheme: dark;
@@ -34,25 +35,29 @@
     .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 70px; }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .top-actions { display: flex; gap: 8px; align-items: center; }
-    .top a, .button, .tab, .day-card, .shop-item, .color-card {
+    .top a, .button, .day-card, .shop-item, .color-card {
       border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.07);
     }
     .top a, .button { padding: 10px 14px; cursor: pointer; text-decoration: none; }
     .top a:hover, .button:hover:not(:disabled) { background: rgba(255,255,255,.13); }
-    .app-nav { display: flex; gap: 7px; overflow-x: auto; margin: 10px 0 0; padding: 4px 0 10px; }
-    .app-nav a { flex: 0 0 auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 12px; }
-    .app-nav a:hover, .app-nav a[aria-current="page"] { color: #183125; border-color: transparent; background: #9be4a8; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 750; letter-spacing: .08em; }
     .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: linear-gradient(145deg, #fa7776, #a3263c); font-size: 19px; }
+    .christmas-countdown { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: 20px; padding: 16px; border: 1px solid rgba(255,211,127,.38); border-radius: 16px; background: radial-gradient(ellipse at 100% 0%, rgba(255,190,96,.15), transparent 50%), linear-gradient(120deg, rgba(121,30,42,.88), rgba(23,107,72,.72)); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+    .christmas-countdown-copy { display: grid; gap: 5px; }
+    .christmas-countdown-copy span { color: #ffd989; font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .christmas-countdown-copy h2 { margin: 0; color: #fff4dc; font: 700 18px 'Manrope', sans-serif; }
+    .christmas-countdown-copy p { margin: 0; color: var(--muted); font-size: 11px; }
+    .christmas-countdown-units { display: grid; grid-template-columns: repeat(4, minmax(48px, 1fr)); gap: 7px; }
+    .christmas-countdown-units[hidden], .christmas-countdown-message[hidden] { display: none; }
+    .christmas-countdown-units > span { min-width: 0; display: grid; justify-items: center; gap: 4px; padding: 9px 7px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: rgba(0,0,0,.2); }
+    .christmas-countdown-units strong { color: #fff4dc; font: 750 clamp(17px, 3vw, 24px)/1 'Manrope', sans-serif; font-variant-numeric: tabular-nums; }
+    .christmas-countdown-units small { color: #f0c9bd; font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+    .christmas-countdown-message { grid-column: 1 / -1; margin: 0; color: #fff4dc; font: 700 18px 'Manrope', sans-serif; text-align: center; }
     .hero { padding: 50px 0 24px; text-align: center; }
     .eyebrow { color: #a7e5b7; font-size: 10px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
     h1 { margin: 8px 0; font-size: clamp(32px, 6vw, 58px); letter-spacing: -.05em; }
     .hero p, .intro { max-width: 650px; margin: 8px auto; color: var(--muted); line-height: 1.65; }
     .status { min-height: 24px; margin: 8px 0; color: var(--gold); font-size: 13px; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 15px; }
-    .tab { flex: 0 0 auto; padding: 10px 14px; cursor: pointer; }
-    .tab[aria-selected="true"] { border-color: rgba(255,211,127,.56); background: rgba(255,211,127,.13); }
-    .tab:disabled { opacity: .43; cursor: not-allowed; }
     .panel { padding: clamp(17px, 3vw, 28px); border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: 0 18px 48px rgba(0,0,0,.2); }
     .panel[hidden] { display: none; }
     .panel h2 { margin: 0 0 7px; font-size: 22px; }
@@ -68,17 +73,41 @@
     .journey-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 9px; color: var(--muted); font-size: 11px; }
     .journey-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
     .journey-actions .button { white-space: nowrap; }
-    .calendar-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 20px; }
-    .day-card { min-width: 0; min-height: 112px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 5px; padding: 10px 5px 8px; cursor: pointer; text-align: center; transition: transform .15s, border-color .15s; }
-    .day-card:hover { transform: translateY(-2px); border-color: rgba(255,211,127,.48); }
-    .day-card[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255,211,127,.2); }
-    .day-number { justify-self: start; color: #f6d69d; font-size: 11px; }
-    .day-icon { align-self: center; font-size: clamp(22px, 4vw, 32px); }
-    .day-state { width: 100%; padding: 5px 2px; border-radius: 7px; color: #c3d1c6; background: rgba(255,255,255,.07); font-size: 9px; }
-    .day-card.is-claimable { border-color: rgba(100,217,155,.6); background: rgba(48,137,86,.18); }
-    .day-card.is-claimable .day-state { color: #0e2b1d; background: #83e6ab; font-weight: 800; }
-    .day-card.is-claimed .day-state { color: #b8efcc; }
-    .day-card.is-future { opacity: .68; }
+    .advent-reminder { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 16px 0; padding: 13px 15px; border: 1px solid rgba(255,211,127,.23); border-radius: 13px; background: rgba(255,255,255,.035); }
+    .advent-reminder-copy { display: grid; gap: 4px; }
+    .advent-reminder-copy strong { color: #fff4dc; font-size: 13px; }
+    .advent-reminder-copy span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .advent-reminder-toggle { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; font-size: 12px; font-weight: 700; }
+    .advent-reminder-toggle input { width: 18px; height: 18px; accent-color: #9be4a8; }
+    .advent-reminder-status { min-height: 18px; margin: 0; color: var(--gold); font-size: 11px; }
+    .daily-quests { margin: 18px 0; padding: 16px; border: 1px solid rgba(255,211,127,.23); border-radius: 14px; background: linear-gradient(110deg, rgba(246,108,115,.07), rgba(100,217,155,.07)); }
+    .daily-quests h3, .advent-collection h3, .fishing-journal h3 { margin: 0 0 6px; color: #fff4dc; font: 700 15px 'Manrope', sans-serif; }
+    .daily-quest-grid, .advent-collection-grid, .journal-collection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-top: 12px; }
+    .daily-quest, .advent-collection-item, .journal-catch { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: rgba(0,0,0,.15); }
+    .daily-quest { display: grid; gap: 9px; }
+    .daily-quest strong, .advent-collection-item strong, .journal-catch strong { color: #fff4dc; font-size: 12px; }
+    .daily-quest p, .advent-collection-item p, .journal-catch p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .daily-quest-progress { height: 6px; overflow: hidden; border-radius: 99px; background: rgba(0,0,0,.34); }
+    .daily-quest-progress span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #f66c73, #ffd37f, #64d99b); }
+    .advent-collection { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .advent-collection-summary { margin: 0; color: var(--muted); font-size: 11px; }
+    .advent-collection-item { display: grid; gap: 5px; }
+    .advent-collection-item > span { color: #ffd989; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .shop-preview { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px; border: 1px solid rgba(255,211,127,.18); border-radius: 11px; background: linear-gradient(120deg, rgba(121,30,42,.22), rgba(23,107,72,.19)); }
+    .shop-preview-avatar { width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid rgba(255,211,127,.56); border-radius: 50%; background: rgba(0,0,0,.2); font-size: 24px; }
+    .shop-preview-copy { display: grid; gap: 4px; }
+    .shop-preview-copy small { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+    .shop-preview-copy strong { font-size: 12px; }
+    .shop-preview-copy span { color: #ffd989; font-size: 10px; }
+    .shop-preview-token { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+    .fishing-journal { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .journal-catch { display: grid; gap: 5px; }
+    .journal-catch-heading { display: flex; align-items: center; gap: 8px; }
+    .journal-catch-heading span { font-size: 20px; }
+    .journal-recent { display: grid; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .journal-recent li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); color: var(--muted); font-size: 10px; }
+    .journal-recent strong { color: #fff4dc; }
+    .calendar-grid { margin-top: 20px; }
     .day-detail { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 17px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.045); }
     .day-detail h3 { margin: 0 0 4px; }
     .day-detail p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
@@ -125,15 +154,16 @@
     .auth-box label { display: block; margin: 10px 0 5px; color: var(--muted); font-size: 12px; }
     .auth-box input { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; color: inherit; background: rgba(0,0,0,.25); }
     #collectionSearch { width: min(100%, 390px); margin: 8px 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; color: inherit; background: rgba(0,0,0,.25); }
-    body.single-app .tabs { display: none; }
+    .christmas-countdown[hidden] { display: none; }
     body.single-app .hero { padding-top: 36px; }
     @media (max-width: 560px) {
       .wrap { width: min(100% - 20px, 1120px); padding-top: 12px; }
       .top a, .button { padding: 9px 10px; font-size: 12px; }
       .hero { padding-top: 36px; }
-      .calendar-grid { gap: 5px; }
-      .day-card { min-height: 89px; padding: 7px 2px 6px; border-radius: 9px; }
-      .day-state { font-size: 8px; }
+      .christmas-countdown { grid-template-columns: 1fr; gap: 12px; padding: 13px; }
+      .christmas-countdown-units { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .christmas-countdown-units > span { padding: 9px 3px; }
+      .advent-reminder { align-items: flex-start; flex-direction: column; }
       .day-detail { align-items: stretch; flex-direction: column; }
       .advent-journey { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
       .journey-actions { justify-content: flex-start; }
@@ -150,13 +180,20 @@
         <button class="button" id="accountButton" type="button">Sign in</button>
       </div>
     </header>
-    <nav class="app-nav" aria-label="Holiday apps">
-      <a href="./christmas.html?app=advent" data-app-link="advent">📅 Advent</a>
-      <a href="./christmas.html?app=fishing" data-app-link="fishing">🎣 Fishing</a>
-      <a href="./christmas.html?app=shop" data-app-link="shop">🛍️ Shop</a>
-      <a href="./christmas.html?app=colors" data-app-link="colors">🎨 Colors</a>
-      <a href="./christmas.html?app=tree" data-app-link="tree">🌲 Tree</a>
-    </nav>
+    <section class="christmas-countdown" id="christmasCountdown" aria-label="Countdown to Christmas" aria-live="off" hidden>
+      <div class="christmas-countdown-copy">
+        <span>Christmas is coming</span>
+        <h2>Countdown to Christmas</h2>
+        <p>Every day brings us closer to December 25.</p>
+      </div>
+      <div class="christmas-countdown-units" id="christmasCountdownUnits">
+        <span><strong id="christmasDays">000</strong><small>Days</small></span>
+        <span><strong id="christmasHours">00</strong><small>Hours</small></span>
+        <span><strong id="christmasMinutes">00</strong><small>Minutes</small></span>
+        <span><strong id="christmasSeconds">00</strong><small>Seconds</small></span>
+      </div>
+      <p class="christmas-countdown-message" id="christmasCountdownMessage" role="status" hidden></p>
+    </section>
     <section class="hero">
       <p class="eyebrow">December 1–25, 2026</p>
       <h1>Advent Calendar</h1>
@@ -174,16 +211,9 @@
         </form>
       </section>
     </section>
-    <nav class="tabs" aria-label="Christmas apps">
-      <button class="tab" type="button" data-tab="calendar" aria-selected="true">🗓️ Calendar</button>
-      <button class="tab" type="button" data-tab="fishing" aria-selected="false" disabled>🎣 Holiday fishing</button>
-      <button class="tab" type="button" data-tab="shop" aria-selected="false" disabled>🛍️ Holiday shop</button>
-      <button class="tab" type="button" data-tab="colors" aria-selected="false" disabled>🎨 Text colors</button>
-      <button class="tab" type="button" data-tab="tree" aria-selected="false" disabled>🌲 Tree room</button>
-    </nav>
     <section class="panel" data-panel="calendar">
       <h2>Choose a day</h2>
-      <p class="muted">Select a door to see its gift. Gray claim boxes are not ready yet; rewards can only be claimed on the matching day.</p>
+      <p class="muted">These reward cards match the Admin preview. Select today’s card to claim its gift; each gift is available on its scheduled day.</p>
       <div class="currency-row" id="currencyRow"></div>
       <section class="advent-journey" aria-label="Advent progress">
         <div>
@@ -198,15 +228,42 @@
           <button class="button" id="nextDoorButton" type="button">Next unopened</button>
         </div>
       </section>
-      <div class="calendar-grid" id="calendarGrid" aria-label="Advent Calendar days"></div>
+      <section class="advent-reminder" aria-label="Daily Advent reminder settings">
+        <div class="advent-reminder-copy">
+          <strong>Daily Advent reminder</strong>
+          <span>Get a browser notification when a new door opens at midnight UTC. Hoilday must be open; enable browser notifications to use this reminder.</span>
+          <p class="advent-reminder-status" id="adventReminderStatus" role="status" aria-live="polite"></p>
+        </div>
+        <label class="advent-reminder-toggle"><input id="adventReminderToggle" type="checkbox" /> Remind me</label>
+      </section>
+      <section class="daily-quests" aria-labelledby="dailyQuestsHeading">
+        <h3 id="dailyQuestsHeading">Today’s Holiday quests</h3>
+        <p class="muted" id="dailyQuestsMessage">Sign in to track today’s quests and earn bonus Holiday currency.</p>
+        <div class="daily-quest-grid" id="dailyQuestGrid"></div>
+      </section>
+      <div class="calendar-grid admin-advent-rewards" id="calendarGrid" aria-label="Advent Calendar rewards"></div>
       <div class="day-detail" id="dayDetail" aria-live="polite">
         <div><h3 id="detailTitle">Loading the calendar…</h3><p id="detailDescription"></p></div>
         <button class="button primary" id="claimButton" type="button" disabled>Claim reward</button>
       </div>
+      <section class="advent-collection" aria-labelledby="adventCollectionHeading">
+        <h3 id="adventCollectionHeading">Your Advent collection</h3>
+        <p class="advent-collection-summary" id="adventCollectionSummary">Sign in to save and view your collected Advent gifts.</p>
+        <div class="advent-collection-grid" id="adventCollectionGrid"></div>
+      </section>
     </section>
     <section class="panel" data-panel="fishing" hidden>
       <h2>Holiday fishing</h2>
       <p class="muted">Catch a festive surprise every 3 seconds. Each holiday catch also adds one to your fish total.</p>
+      <h3>Your saved Holiday catches</h3>
+      <div class="currency-row" id="fishCurrencies" aria-label="Saved Holiday fishing currencies"></div>
+      <section class="fishing-journal" aria-labelledby="fishingJournalHeading">
+        <h3 id="fishingJournalHeading">Fishing journal</h3>
+        <p class="muted" id="fishingJournalSummary">Your catches and discoveries will be recorded here.</p>
+        <div class="journal-collection-grid" id="journalCollectionGrid"></div>
+        <h3>Recent casts</h3>
+        <ul class="journal-recent" id="journalRecentList"></ul>
+      </section>
       <div class="odds" id="holidayOdds"></div>
       <p class="muted" id="holidayOddsNote"></p>
       <button class="button primary" id="fishButton" type="button">Cast a festive line</button>
@@ -266,6 +323,8 @@
   <script type="module" src="./legendary-celebration.js"></script>
   <script type="module">
     const TOKEN_KEY = 'dayglow-server-session';
+    const ADVENT_REMINDER_ENABLED_KEY = 'dayglow-advent-reminder-enabled';
+    const ADVENT_REMINDER_SENT_KEY = 'dayglow-advent-reminder-sent';
     const COLOR_NAMES = {
       red_text_color: 'Red', white_text_color: 'White', gold_text_color: 'Gold',
       base_christmas_text_color: 'Christmas (Base)',
@@ -289,7 +348,17 @@
       present_text_color: '🎁', gummy_text_color: '🐻',
       northern_lights_text_color: '✨', thanksgiving_text_color: '🦃'
     };
-    const state = { calendar: null, profile: null, shop: [], user: null, selectedDay: 1, authMode: 'login', app: 'advent' };
+    const HOLIDAY_CATCH_INFO = {
+      candy_cane: ['Candy Cane', '🍬'],
+      gummy_bear: ['Gummy Bear', '🐻'],
+      gingerbread_man: ['Gingerbread', '🍪'],
+      snow_ring: ['Snow ring', '💍'],
+      snow_pup_rank: ['Snow Pup rank', '🐶'],
+      snowman_emoji: ['Snowman emoji', '☃️'],
+      present_text_color: ['Present text color', '🎁'],
+      no_reward: ['No bonus catch', '—']
+    };
+    const state = { calendar: null, profile: null, shop: [], fishingJournal: null, dailyQuests: [], user: null, selectedDay: 1, authMode: 'login', app: 'advent' };
     const $ = (selector) => document.querySelector(selector);
     const status = (message) => { $('#status').textContent = message; };
     const APP_VIEWS = {
@@ -329,12 +398,8 @@
       const requestedApp = new URLSearchParams(location.search).get('app') || 'advent';
       const app = APP_VIEWS[requestedApp] || APP_VIEWS.advent;
       state.app = APP_VIEWS[requestedApp] ? requestedApp : 'advent';
-      document.querySelectorAll('[data-app-link]').forEach((link) => {
-        if (link.dataset.appLink === state.app) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      });
       document.body.classList.add('single-app');
-      document.querySelector('.tabs').hidden = true;
+      $('#christmasCountdown').hidden = state.app !== 'advent';
       document.querySelectorAll('[data-panel]').forEach((panel) => {
         panel.hidden = panel.dataset.panel !== app.panel;
       });
@@ -342,6 +407,7 @@
       $('.hero .eyebrow').textContent = app.eyebrow;
       $('#appDescription').textContent = app.description;
       document.title = `${app.title} · Hoilday`;
+      updateSeasonCountdown();
     }
 
     async function request(path, options = {}) {
@@ -388,8 +454,84 @@
       if (user?.holiday) state.profile = user.holiday;
       $('#accountButton').textContent = user ? `Sign out · ${user.username}` : 'Sign in';
       $('#authBox').hidden = Boolean(user);
-      updateTabs();
+      updateAdventReminderControl();
+      updateFeatureAccess();
       renderColors();
+    }
+
+    function adventReminderKey(base) {
+      return state.user ? `${base}-${state.user.id}` : base;
+    }
+
+    function updateAdventReminderControl(message = '') {
+      const toggle = $('#adventReminderToggle');
+      toggle.disabled = !state.user;
+      toggle.checked = Boolean(state.user && localStorage.getItem(adventReminderKey(ADVENT_REMINDER_ENABLED_KEY)) === 'true');
+      $('#adventReminderStatus').textContent = message || (!state.user
+        ? 'Sign in to enable a reminder on this device.'
+        : !('Notification' in window)
+          ? 'This browser does not support notifications.'
+          : Notification.permission === 'denied'
+            ? 'Notifications are blocked in browser settings.'
+            : '');
+    }
+
+    async function setAdventReminder(enabled) {
+      if (!state.user) {
+        updateAdventReminderControl('Sign in before enabling Advent reminders.');
+        return;
+      }
+      if (!enabled) {
+        localStorage.removeItem(adventReminderKey(ADVENT_REMINDER_ENABLED_KEY));
+        updateAdventReminderControl('Daily Advent reminders are off.');
+        return;
+      }
+      if (!('Notification' in window)) {
+        updateAdventReminderControl('This browser does not support notifications.');
+        return;
+      }
+      try {
+        const permission = Notification.permission === 'default'
+          ? await Notification.requestPermission()
+          : Notification.permission;
+        if (permission !== 'granted') {
+          $('#adventReminderToggle').checked = false;
+          updateAdventReminderControl(permission === 'denied'
+            ? 'Notifications are blocked in browser settings.'
+            : 'Notification permission was not granted.');
+          return;
+        }
+        localStorage.setItem(adventReminderKey(ADVENT_REMINDER_ENABLED_KEY), 'true');
+        updateAdventReminderControl('Reminder enabled. Keep Hoilday open to be notified when a new door opens.');
+        checkAdventReminder();
+      } catch (error) {
+        $('#adventReminderToggle').checked = false;
+        updateAdventReminderControl(`The Advent reminder could not be enabled: ${error.message}`);
+      }
+    }
+
+    function checkAdventReminder() {
+      if (!state.user || !state.calendar || state.app !== 'advent' ||
+          localStorage.getItem(adventReminderKey(ADVENT_REMINDER_ENABLED_KEY)) !== 'true' ||
+          !('Notification' in window) || Notification.permission !== 'granted') return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.calendar.today !== today || !/^2026-12-(0[1-9]|1[0-9]|2[0-5])$/.test(today) ||
+          localStorage.getItem(adventReminderKey(ADVENT_REMINDER_SENT_KEY)) === today) return;
+      try {
+        const notification = new Notification(`Advent door ${Number(today.slice(-2))} is open`, {
+          body: 'Your Advent reward is ready to claim.',
+          icon: './icon.svg',
+          tag: `advent-door-${today}`
+        });
+        notification.addEventListener('click', () => {
+          window.focus();
+          notification.close();
+        });
+        localStorage.setItem(adventReminderKey(ADVENT_REMINDER_SENT_KEY), today);
+        updateAdventReminderControl('Today’s Advent reminder was sent.');
+      } catch (error) {
+        updateAdventReminderControl(`The Advent reminder could not be shown: ${error.message}`);
+      }
     }
 
     function currencyChips(target, profile) {
@@ -431,6 +573,178 @@
         : 'Before Text Color Fishing unlocks, the Present color chance is 0.05%. The listed odds total exactly 100%.';
     }
 
+    function renderAdventCollection(calendar) {
+      const grid = $('#adventCollectionGrid');
+      grid.replaceChildren();
+      if (!state.user) {
+        $('#adventCollectionSummary').textContent = 'Sign in to save and view your collected Advent gifts.';
+        return;
+      }
+      const claimedDays = new Set(state.profile?.advent_claimed_days || []);
+      const collected = calendar.days.filter((day) => claimedDays.has(day.day));
+      $('#adventCollectionSummary').textContent =
+        `${collected.length} of ${calendar.days.length} Advent gifts collected.`;
+      if (!collected.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = 'Claim today’s reward to start your collection.';
+        grid.append(empty);
+        return;
+      }
+      for (const day of collected) {
+        const item = document.createElement('article');
+        item.className = 'advent-collection-item';
+        const date = document.createElement('span');
+        date.textContent = `December ${String(day.day).padStart(2, '0')} · Collected`;
+        const title = document.createElement('strong');
+        title.textContent = day.title;
+        const description = document.createElement('p');
+        description.textContent = day.description;
+        item.append(date, title, description);
+        grid.append(item);
+      }
+    }
+
+    function renderDailyQuests() {
+      const grid = $('#dailyQuestGrid');
+      grid.replaceChildren();
+      if (!state.user) {
+        $('#dailyQuestsMessage').textContent = 'Sign in to track today’s quests and earn bonus Holiday currency.';
+        return;
+      }
+      if (!state.dailyQuests.length) {
+        $('#dailyQuestsMessage').textContent = 'Daily quests are available during Advent, December 1–25.';
+        return;
+      }
+      $('#dailyQuestsMessage').textContent = 'Complete today’s goals before midnight UTC to earn bonus Holiday currency.';
+      for (const quest of state.dailyQuests) {
+        const card = document.createElement('article');
+        card.className = 'daily-quest';
+        const title = document.createElement('strong');
+        title.textContent = quest.title;
+        const description = document.createElement('p');
+        description.textContent = quest.description;
+        const progress = document.createElement('div');
+        progress.className = 'daily-quest-progress';
+        progress.setAttribute('role', 'progressbar');
+        progress.setAttribute('aria-valuemin', '0');
+        progress.setAttribute('aria-valuemax', String(quest.target));
+        progress.setAttribute('aria-valuenow', String(quest.progress));
+        const fill = document.createElement('span');
+        fill.style.width = `${Math.min(100, (quest.progress / quest.target) * 100)}%`;
+        progress.append(fill);
+        const reward = document.createElement('p');
+        reward.textContent = `Reward: ${quest.reward_amount} ${quest.reward_currency.replaceAll('_', ' ')}`;
+        const button = document.createElement('button');
+        button.className = 'button primary';
+        button.type = 'button';
+        button.textContent = quest.claimed ? 'Claimed' : quest.progress >= quest.target ? 'Claim reward' : `${quest.progress}/${quest.target}`;
+        button.disabled = quest.claimed || quest.progress < quest.target;
+        button.addEventListener('click', () => { void claimDailyQuest(quest.id, button); });
+        card.append(title, description, progress, reward, button);
+        grid.append(card);
+      }
+    }
+
+    async function claimDailyQuest(questId, button) {
+      button.disabled = true;
+      try {
+        const result = await request('/holiday/quests/claim', {
+          method: 'POST',
+          body: { quest_id: questId }
+        });
+        state.user = { ...state.user, ...result.profile };
+        state.profile = result.profile.holiday;
+        state.dailyQuests = result.daily_quests;
+        renderDailyQuests();
+        renderCalendar();
+        renderShop();
+        status('Daily quest reward claimed.');
+      } catch (error) {
+        status(`Daily quest reward could not be claimed: ${error.message}`);
+        button.disabled = false;
+      }
+    }
+
+    function renderFishingJournal() {
+      const journal = state.fishingJournal;
+      const collection = $('#journalCollectionGrid');
+      const recentList = $('#journalRecentList');
+      collection.replaceChildren();
+      recentList.replaceChildren();
+      if (!state.user || !journal) {
+        $('#fishingJournalSummary').textContent = 'Sign in to keep a record of your Holiday catches.';
+        return;
+      }
+      const total = Object.values(journal.counts).reduce((sum, count) => sum + count, 0);
+      const discoveries = Object.keys(journal.counts).filter((catchId) =>
+        catchId !== 'no_reward' && journal.counts[catchId] > 0
+      ).length;
+      $('#fishingJournalSummary').textContent =
+        `${total} casts recorded · ${discoveries} of ${Object.keys(HOLIDAY_CATCH_INFO).length - 1} catch types discovered.`;
+      for (const [catchId, [name, icon]] of Object.entries(HOLIDAY_CATCH_INFO)) {
+        const card = document.createElement('article');
+        card.className = 'journal-catch';
+        const heading = document.createElement('div');
+        heading.className = 'journal-catch-heading';
+        const symbol = document.createElement('span');
+        symbol.textContent = icon;
+        const title = document.createElement('strong');
+        title.textContent = name;
+        heading.append(symbol, title);
+        const count = journal.counts[catchId] || 0;
+        const details = document.createElement('p');
+        details.textContent = count ? `Caught ${count} time${count === 1 ? '' : 's'}` : 'Not discovered yet';
+        card.append(heading, details);
+        collection.append(card);
+      }
+      for (const entry of journal.recent || []) {
+        const item = document.createElement('li');
+        const [name, icon] = HOLIDAY_CATCH_INFO[entry.caught_id] || [entry.caught_id.replaceAll('_', ' '), '🎣'];
+        const catchName = document.createElement('strong');
+        catchName.textContent = `${icon} ${name}${entry.newly_unlocked ? ' · New!' : ''}`;
+        const time = document.createElement('time');
+        time.dateTime = new Date(entry.caught_at * 1000).toISOString();
+        time.textContent = new Date(entry.caught_at * 1000).toLocaleString();
+        item.append(catchName, time);
+        recentList.append(item);
+      }
+    }
+
+    function shopItemPreview(itemId) {
+      const preview = document.createElement('div');
+      preview.className = 'shop-preview';
+      const avatar = document.createElement('span');
+      avatar.className = 'shop-preview-avatar';
+      const copy = document.createElement('div');
+      copy.className = 'shop-preview-copy';
+      const eyebrow = document.createElement('small');
+      eyebrow.textContent = 'Profile preview';
+      const name = document.createElement('strong');
+      const detail = document.createElement('span');
+      if (itemId === 'gummy_bear_rank' || itemId === 'candy_cane_rank') {
+        avatar.textContent = itemId === 'gummy_bear_rank' ? '🐻' : '🍬';
+        name.textContent = 'Holiday Player';
+        detail.textContent = itemId === 'gummy_bear_rank' ? 'Gummy Bear rank' : 'Candy Cane rank';
+      } else if (itemId === 'candy_cane_ring') {
+        avatar.textContent = '🎁';
+        name.textContent = 'Holiday Player';
+        detail.textContent = 'Candy Cane profile ring';
+      } else if (itemId === 'gummy_text_color') {
+        avatar.textContent = '🐻';
+        name.replaceWith(styledName('Holiday Player', 'gummy_text_color'));
+        name.remove();
+        detail.textContent = 'Gummy text color';
+      } else {
+        avatar.textContent = '🍪';
+        name.textContent = 'Weather token';
+        detail.textContent = 'Christmas Weather · 5 minutes';
+      }
+      copy.append(eyebrow, name, detail);
+      preview.append(avatar, copy);
+      return preview;
+    }
+
     function selectedReward() {
       return state.calendar?.days.find((day) => day.day === state.selectedDay);
     }
@@ -441,6 +755,7 @@
       state.profile = calendar.profile || state.profile;
       currencyChips($('#currencyRow'), state.profile);
       const claimedCount = calendar.days.filter((day) => day.claimed).length;
+      currencyChips($('#fishCurrencies'), state.profile);
       const todayTimestamp = Date.parse(`${calendar.today}T00:00:00Z`);
       const openedCount = calendar.days.filter((day) =>
         Date.parse(`${calendar.year}-12-${String(day.day).padStart(2, '0')}T00:00:00Z`) <= todayTimestamp
@@ -454,30 +769,38 @@
       $('#journeyFill').style.width = `${progressPercent}%`;
       const grid = $('#calendarGrid');
       grid.replaceChildren();
-      for (const day of calendar.days) {
+      for (const [index, day] of calendar.days.entries()) {
         const card = document.createElement('button');
-        const future = day.day > Number(calendar.today.slice(-2)) ||
-          Number(calendar.today.slice(5, 7)) < 12 ||
-          Number(calendar.today.slice(0, 4)) < calendar.year;
         card.type = 'button';
-        card.className = `day-card${day.claimable ? ' is-claimable' : ''}${day.claimed ? ' is-claimed' : ''}${future ? ' is-future' : ''}`;
+        card.className = 'admin-advent-reward advent-day-card';
+        card.style.setProperty('--reward-order', String(index));
+        card.setAttribute('aria-label', `December ${day.day}: ${day.title}. ${day.claimed ? 'Already claimed.' : day.claimable ? 'Available to claim today.' : 'Not available to claim today.'}`);
         card.setAttribute('aria-pressed', String(day.day === state.selectedDay));
-        const number = document.createElement('span');
-        number.className = 'day-number';
-        number.textContent = String(day.day).padStart(2, '0');
-        const icon = document.createElement('span');
-        icon.className = 'day-icon';
-        icon.textContent = day.icon;
-        const box = document.createElement('span');
-        box.className = 'day-state';
-        box.textContent = day.claimed ? 'Claimed' : day.claimable ? 'Claim today' : future ? 'Opens Dec ' + day.day : 'Closed';
-        card.append(number, icon, box);
+        const date = document.createElement('p');
+        date.className = 'admin-advent-date';
+        date.textContent = `December ${String(day.day).padStart(2, '0')}`;
+        const title = document.createElement('h3');
+        title.textContent = day.title;
+        const description = document.createElement('p');
+        description.textContent = day.description;
+        const lights = document.createElement('span');
+        lights.className = 'admin-advent-lights';
+        lights.setAttribute('aria-hidden', 'true');
+        const tree = document.createElement('span');
+        tree.className = 'admin-advent-falling-tree';
+        tree.setAttribute('aria-hidden', 'true');
+        tree.style.setProperty('--tree-x', `${12 + (index % 5) * 17}%`);
+        tree.style.setProperty('--tree-duration', `${5 + (index % 4)}s`);
+        tree.style.setProperty('--tree-delay', `${-(index % 7) * 0.7}s`);
+        card.append(lights, tree, date, title, description);
         card.addEventListener('click', () => {
           state.selectedDay = day.day;
           renderCalendar();
         });
         grid.append(card);
       }
+      renderDailyQuests();
+      renderAdventCollection(calendar);
       const day = selectedReward();
       if (!day) return;
       $('#detailTitle').textContent = `December ${day.day} · ${day.title}`;
@@ -541,7 +864,7 @@
         button.textContent = owned ? 'Owned' : item.available ? 'Buy' : 'Unlocks on day 10';
         button.disabled = owned || !item.available;
         button.addEventListener('click', () => buyItem(item.id, button));
-        card.append(title, price, description, button);
+        card.append(title, price, description, shopItemPreview(item.id), button);
         grid.append(card);
       }
       const tokenCount = profile.gingerbread_tokens || 0;
@@ -758,32 +1081,37 @@
     function updateSeasonCountdown() {
       if (state.app !== 'advent') return;
       const now = new Date();
-      let target;
-      if (now.getUTCMonth() === 11 && now.getUTCFullYear() === 2026) {
-        if (now.getUTCDate() < 25) {
-          target = new Date(Date.UTC(2026, 11, now.getUTCDate() + 1));
-        } else {
-          target = new Date(Date.UTC(2026, 11, 26));
-        }
-      } else {
-        target = new Date(Date.UTC(2026, 11, 1));
+      const christmasDay = new Date(now.getFullYear(), 11, 25);
+      const nextDay = new Date(now.getFullYear(), 11, 26);
+      if (now >= christmasDay && now < nextDay) {
+        $('#christmasCountdownUnits').hidden = true;
+        $('#christmasCountdownMessage').textContent = 'Merry Christmas!';
+        $('#christmasCountdownMessage').hidden = false;
+        return;
       }
-      const milliseconds = Math.max(0, target.getTime() - now.getTime());
+      const target = now < christmasDay ? christmasDay : new Date(now.getFullYear() + 1, 11, 25);
+      const milliseconds = target.getTime() - now.getTime();
       const days = Math.floor(milliseconds / 86400000);
       const hours = Math.floor((milliseconds % 86400000) / 3600000);
       const minutes = Math.floor((milliseconds % 3600000) / 60000);
       const seconds = Math.floor((milliseconds % 60000) / 1000);
-      const label = now.getUTCFullYear() === 2026 && now.getUTCMonth() === 11 && now.getUTCDate() <= 25
-        ? `Next Advent door: ${days}d ${hours}h ${minutes}m ${seconds}s`
-        : now > target
-          ? 'The 2026 Advent season has ended.'
-          : `Advent begins in ${days}d ${hours}h ${minutes}m ${seconds}s`;
-      status(label);
+      $('#christmasDays').textContent = String(days).padStart(3, '0');
+      $('#christmasHours').textContent = String(hours).padStart(2, '0');
+      $('#christmasMinutes').textContent = String(minutes).padStart(2, '0');
+      $('#christmasSeconds').textContent = String(seconds).padStart(2, '0');
+      $('#christmasCountdownUnits').hidden = false;
+      $('#christmasCountdownMessage').hidden = true;
     }
 
     async function refresh() {
       try {
         const result = await request('/advent');
+        if (!state.calendar && result.days.length) {
+          const firstDay = result.days.find((day) => day.is_today) ||
+            result.days.find((day) => !day.claimed) ||
+            result.days[0];
+          state.selectedDay = firstDay.day;
+        }
         state.calendar = result;
         if (result.profile) state.profile = result.profile;
         renderCalendar();
@@ -792,16 +1120,25 @@
           const holiday = await request('/holiday');
           state.profile = holiday.profile;
           state.shop = holiday.shop;
+          state.fishingJournal = holiday.fishing_journal;
+          state.dailyQuests = holiday.daily_quests;
           state.user.holiday = holiday.profile;
           renderCalendar();
           renderShop();
+          renderFishingJournal();
           renderColors();
           await loadTours();
           showTreeRoom('Your Christmas tree room', state.profile.tree_lights, state.profile.tree_strands);
           $('#treeInventory').textContent =
             `Your tree has ${state.profile.tree_lights} lights and ${state.profile.tree_strands} strands, including ${state.profile.items.limited_tree_strand || 0} limited strand(s).`;
+        } else {
+          state.fishingJournal = null;
+          state.dailyQuests = [];
+          renderCalendar();
+          renderFishingJournal();
         }
-        updateTabs();
+        checkAdventReminder();
+        updateFeatureAccess();
         if (state.app === 'advent') {
           updateSeasonCountdown();
         } else {
@@ -814,14 +1151,8 @@
       }
     }
 
-    function updateTabs() {
+    function updateFeatureAccess() {
       const apps = new Set(state.profile?.apps_unlocked || []);
-      for (const [tab, app] of [
-        ['fishing', 'holiday_fishing'], ['shop', 'holiday_shop'],
-        ['colors', 'text_color_fishing'], ['tree', 'christmas_tree']
-      ]) {
-        $(`.tab[data-tab="${tab}"]`).disabled = !state.user || !apps.has(app);
-      }
       $('#fishButton').disabled = !state.user || !apps.has('holiday_fishing');
       $('#colorFishButton').disabled = !state.user || !apps.has('text_color_fishing');
       $('#treeFishButton').disabled = !state.user || !apps.has('christmas_tree');
@@ -836,11 +1167,11 @@
         state.user = { ...state.user, ...result.profile };
         state.profile = result.profile.holiday;
         state.selectedDay = day;
+        await refresh();
         status(`Day ${day} claimed: ${result.title}!`);
-        await refresh();
       } catch (error) {
-        status(`Reward could not be claimed: ${error.message}`);
         await refresh();
+        status(`Reward could not be claimed: ${error.message}`);
       }
     }
 
@@ -852,6 +1183,10 @@
         const result = await request(path, { method: 'POST', body: {} });
         state.profile = result.profile.holiday;
         state.user = { ...state.user, ...result.profile };
+        if (path === '/holiday/fish') {
+          state.fishingJournal = result.fishing_journal;
+          state.dailyQuests = result.daily_quests;
+        }
         resultElement.textContent = format(result);
         const legendaryHolidayCatch = path === '/holiday/fish'
           ? {
@@ -866,6 +1201,8 @@
           window.showLegendaryCelebration(...legendaryHolidayCatch);
         }
         renderShop();
+        renderFishingJournal();
+        renderDailyQuests();
         renderColors();
         renderCalendar();
         showTreeRoom('Your Christmas tree room', state.profile.tree_lights, state.profile.tree_strands);
@@ -906,11 +1243,6 @@
       }
     }
 
-    document.querySelectorAll('.tab[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
-      if (tab.disabled) return;
-      document.querySelectorAll('.tab[data-tab]').forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
-      document.querySelectorAll('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== tab.dataset.tab; });
-    }));
     $('#claimButton').addEventListener('click', () => {
       if (!state.user) {
         $('#authBox').hidden = false;
@@ -919,6 +1251,9 @@
         return;
       }
       void claimReward();
+    });
+    $('#adventReminderToggle').addEventListener('change', (event) => {
+      void setAdventReminder(event.currentTarget.checked);
     });
     $('#todayDoorButton').addEventListener('click', () => {
       const calendar = state.calendar;
@@ -992,6 +1327,12 @@
       window.setInterval(() => {
         if (state.app === 'advent') updateSeasonCountdown();
       }, 1000);
+      window.setInterval(() => {
+        if (state.app !== 'advent') return;
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.calendar?.today !== today) void refresh();
+        else checkAdventReminder();
+      }, 60_000);
     }
     void start();
   </script>

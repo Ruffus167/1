@@ -745,6 +745,28 @@ h1 {
 .profile-rank-option:hover, .profile-rank-option[aria-pressed="true"] { border-color: #ffe36b; background: rgba(255, 227, 107, .11); }
 .profile-rank-option[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 227, 107, .3); }
 .profile-rank-empty { margin: 0; color: #bdc9d4; font-size: 10px; }
+.profile-home-section { display: grid; gap: 13px; padding: 18px; border: 1px solid rgba(255,255,255,.13); border-radius: 13px; background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); }
+.profile-home-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-home-heading .eyebrow { margin: 0 0 4px; }
+.profile-home-heading h3 { margin: 0; color: #f3f8ff; font: 650 19px 'Manrope', sans-serif; }
+.snoopy-pet-card { min-height: 82px; display: grid; align-items: center; padding: 14px; border: 1px solid rgba(255,227,107,.2); border-radius: 11px; background: radial-gradient(ellipse at 18% 0, rgba(255,227,107,.13), rgba(255,255,255,.025) 70%); }
+.snoopy-pet-display { display: flex; align-items: center; gap: 14px; }
+.snoopy-pet-display[hidden] { display: none; }
+.snoopy-pet-visual { width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,.17); border-radius: 16px; background: rgba(0,0,0,.2); font-size: 34px; }
+.snoopy-pet-copy { display: grid; gap: 5px; }
+.snoopy-pet-copy strong { color: #fff5d5; font: 700 16px 'Manrope', sans-serif; }
+.snoopy-pet-copy span { color: #bdc9d4; font-size: 10px; }
+.snoopy-keepsake-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 9px; }
+.snoopy-keepsake-card { min-width: 0; display: grid; justify-items: center; gap: 7px; padding: 12px 8px; border: 1px solid rgba(213,233,255,.12); border-radius: 10px; background: rgba(255,255,255,.035); text-align: center; }
+.snoopy-keepsake-visual { width: 54px; height: 54px; display: grid; place-items: center; overflow: hidden; border-radius: 13px; background: rgba(0,0,0,.18); font-size: 32px; }
+.snoopy-odds-visual img, .snoopy-pet-visual img, .snoopy-keepsake-visual img { width: 100%; height: 100%; object-fit: contain; }
+.snoopy-visual-fallback { font-size: 34px; }
+.snoopy-keepsake-card > strong { color: #f3f8ff; font: 650 11px 'Manrope', sans-serif; }
+.snoopy-keepsake-card > span:not(.snoopy-keepsake-visual) { color: #bdc9d4; font-size: 9px; }
+.snoopy-pet-button { min-height: 27px; padding: 0 9px; border: 1px solid rgba(255,227,107,.35); border-radius: 7px; color: #fff0bc; background: rgba(255,227,107,.08); cursor: pointer; font: 600 9px 'Manrope', sans-serif; }
+.snoopy-pet-button:hover:not(:disabled) { background: rgba(255,227,107,.18); }
+.snoopy-pet-button:disabled { color: #9faab5; border-color: rgba(255,255,255,.09); cursor: default; }
+.profile-home-section .page-status { min-height: 15px; margin: 0; color: #c8e7ff; font-size: 10px; }
 .emoji-collection-card { display: grid; gap: 18px; }
 .emoji-page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .emoji-page-heading h2 { margin: 0 0 6px; color: #f3f8ff; font: 650 20px 'Manrope', sans-serif; }
@@ -818,80 +840,7 @@ h1 {
 .global-announcement-copy strong { font: 700 12px 'Manrope', sans-serif; }
 .global-announcement-copy p { margin: 0; color: #d7d4e4; font-size: 10px; line-height: 1.5; white-space: pre-wrap; }
 .global-announcement button { width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: rgba(255,255,255,.06); cursor: pointer; font-size: 18px; line-height: 1; }
-.admin-advent-rewards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
-.admin-advent-reward {
-  min-height: 150px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 27px 19px 19px;
-  border: 1.5px solid rgba(255, 207, 112, .82);
-  border-radius: 15px;
-  background: radial-gradient(ellipse at 100% 0%, rgba(255, 190, 96, .18), transparent 50%), linear-gradient(145deg, #791e2a, #3e1720 76%);
-  box-shadow: inset 0 0 22px rgba(255, 201, 99, .045), 0 0 18px rgba(255, 201, 99, .12);
-  animation: advent-reward-enter 540ms cubic-bezier(.2, .75, .25, 1) calc(var(--reward-order, 0) * 28ms) both;
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
-}
-.admin-advent-reward:nth-child(even) {
-  background: radial-gradient(ellipse at 100% 0%, rgba(255, 190, 96, .14), transparent 50%), linear-gradient(145deg, #176b48, #103d2d 76%);
-}
-.admin-advent-reward::before {
-  position: absolute;
-  z-index: 0;
-  inset: -70% -30%;
-  background: conic-gradient(from 25deg, transparent 0 39%, rgba(255, 218, 145, .1) 48%, transparent 58% 100%);
-  content: "";
-  pointer-events: none;
-  animation: advent-reward-glint 15s linear infinite;
-}
-.admin-advent-lights {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  right: 16px;
-  left: 16px;
-  height: 9px;
-  border-top: 1px solid rgba(255, 244, 202, .4);
-  background:
-    radial-gradient(circle, #fff6bf 0 1.4px, #ff625f 2px 3.3px, transparent 4px) 0 0 / 29px 9px repeat-x,
-    radial-gradient(circle, #fff6bf 0 1.4px, #67e69d 2px 3.3px, transparent 4px) 14px 0 / 29px 9px repeat-x;
-  filter: drop-shadow(0 0 3px rgba(255, 226, 144, .7));
-  animation: advent-lights-twinkle 1.3s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-.admin-advent-falling-tree {
-  position: absolute;
-  z-index: 0;
-  top: -25px;
-  left: var(--tree-x, 72%);
-  width: 18px;
-  height: 25px;
-  background: linear-gradient(90deg, #68d88b, #b0f2a0 48%, #278c5a);
-  clip-path: polygon(50% 0, 68% 28%, 60% 28%, 82% 53%, 69% 53%, 96% 81%, 59% 81%, 59% 100%, 41% 100%, 41% 81%, 4% 81%, 31% 53%, 18% 53%, 40% 28%, 32% 28%);
-  filter: drop-shadow(0 0 5px rgba(127, 245, 163, .65));
-  opacity: 0;
-  animation: advent-tree-fall var(--tree-duration, 6s) linear var(--tree-delay, 0s) infinite;
-  pointer-events: none;
-}
-.admin-advent-reward:hover { transform: translateY(-3px); border-color: #ffe0a2; box-shadow: inset 0 0 25px rgba(255, 201, 99, .08), 0 0 24px rgba(255, 201, 99, .2); }
-.admin-advent-date, .admin-advent-reward h3, .admin-advent-reward p { position: relative; z-index: 2; }
-.admin-advent-date { margin: 0 0 11px !important; color: #ffd989 !important; font-size: 9px !important; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.admin-advent-reward h3 { margin: 0 0 8px; color: #fff4dc; font: 700 16px 'Manrope', sans-serif; text-shadow: 0 0 15px rgba(255, 208, 122, .16); }
-.admin-advent-reward p:last-child { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .admin-advent-status { min-height: 17px; margin: 4px 0 0; color: var(--muted); font-size: 10px; }
-@keyframes advent-reward-enter { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
-@keyframes advent-reward-glint { to { transform: rotate(360deg); } }
-[data-motion="reduced"] .admin-advent-reward,
-[data-motion="reduced"] .admin-advent-reward::before,
-[data-motion="reduced"] .admin-advent-lights,
-[data-motion="reduced"] .admin-advent-falling-tree { animation: none !important; transition: none !important; }
-@keyframes advent-lights-twinkle { from { opacity: .58; } to { opacity: 1; } }
-@keyframes advent-tree-fall {
-  0% { top: -25px; transform: translateX(0) rotate(0); opacity: 0; }
-  12% { opacity: .82; }
-  88% { opacity: .75; }
-  100% { top: calc(100% + 25px); transform: translateX(42px) rotate(270deg); opacity: 0; }
-}
 .admin-report { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-raised); }
 .admin-report-heading { display: flex; justify-content: space-between; gap: 10px; }
 .admin-report-heading h3 { margin: 0; color: var(--text); font: 600 12px 'Manrope', sans-serif; overflow-wrap: anywhere; }
@@ -1510,14 +1459,53 @@ body[data-theme] .home-app-topps {
 .home-app-updates { --app-icon-top: #90b8ff; --app-icon-bottom: #536cd1; }
 .home-app-notifications { --app-icon-top: #ff91a3; --app-icon-bottom: #d44662; }
 .home-app-geometry { --app-icon-top: #78f36e; --app-icon-bottom: #168d53; }
+.home-app-football { --app-icon-top: #83d78f; --app-icon-bottom: #236942; }
 .home-app-appearance { --app-icon-top: #8ec5fc; --app-icon-bottom: #7064d8; }
 .home-app-trading { --app-icon-top: #ffd487; --app-icon-bottom: #e88750; }
 .home-app-christmas { --app-icon-top: #64d9a1; --app-icon-bottom: #15714f; }
+.home-app-snoopy { --app-icon-top: #f5d378; --app-icon-bottom: #c97b49; }
 .home-app-advent { --app-icon-top: #f7d27b; --app-icon-bottom: #bd7d32; }
 .home-app-holiday-fishing { --app-icon-top: #78d6eb; --app-icon-bottom: #1677a5; }
 .home-app-holiday-shop { --app-icon-top: #ff9a8b; --app-icon-bottom: #c6404b; }
 .home-app-text-colors { --app-icon-top: #e494bd; --app-icon-bottom: #8d4a9d; }
 .home-app-tree { --app-icon-top: #66d99b; --app-icon-bottom: #176f4c; }
+.snoopy-fishing-page { position: relative; isolation: isolate; width: 100%; max-width: none; min-height: calc(100vh - 68px); display: grid; align-content: start; gap: 18px; overflow: hidden; background: radial-gradient(ellipse at 12% 18%, rgba(32,196,190,.34), transparent 38%), radial-gradient(ellipse at 88% 72%, rgba(164,103,202,.3), transparent 42%), linear-gradient(125deg, #123f54 0%, #27264f 48%, #184d55 100%); }
+.snoopy-fishing-page .eyebrow { color: #8fe1d7; }
+.snoopy-fishing-page h1 .heading-period { color: #f2bf68; }
+.snoopy-lights { display: flex; justify-content: space-around; align-items: flex-start; height: 56px; margin: -20px 0 26px; padding: 0 2%; border-top: 2px solid #536879; border-radius: 50% 50% 0 0 / 18px 18px 0 0; }
+.snoopy-lights span { width: 11px; height: 17px; margin-top: -2px; border: 1px solid rgba(255,255,255,.55); border-radius: 45% 45% 50% 50%; animation: snoopy-light-glow 1.8s ease-in-out infinite alternate; }
+.snoopy-lights span:nth-child(3n + 1) { --bulb-color: #f4c55e; --bulb-glow: rgba(255,191,67,.82); background: var(--bulb-color); box-shadow: 0 0 11px 3px var(--bulb-glow); }
+.snoopy-lights span:nth-child(3n + 2) { --bulb-color: #43e0d1; --bulb-glow: rgba(47,235,216,.78); background: var(--bulb-color); box-shadow: 0 0 11px 3px var(--bulb-glow); animation-delay: .35s; }
+.snoopy-lights span:nth-child(3n) { --bulb-color: #c788e8; --bulb-glow: rgba(198,118,238,.76); background: var(--bulb-color); box-shadow: 0 0 11px 3px var(--bulb-glow); animation-delay: .7s; }
+@keyframes snoopy-light-glow { from { filter: brightness(.72); } to { filter: brightness(1.2); } }
+.snoopy-countdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.snoopy-countdown-grid[hidden] { display: none; }
+.snoopy-countdown-card { min-width: 0; padding: 24px; border: 1px solid rgba(68,218,206,.42); border-radius: 16px; background: linear-gradient(145deg, rgba(14,79,91,.94), rgba(31,35,77,.96)); box-shadow: 0 14px 38px rgba(13,20,37,.3), inset 0 1px 0 rgba(255,255,255,.09); }
+.snoopy-countdown-card[hidden], .snoopy-fishing-card[hidden] { display: none; }
+.snoopy-countdown-card h2, .snoopy-fishing-intro h2 { margin: 0 0 5px; color: #edfffa; font: 650 18px 'Manrope', sans-serif; }
+.snoopy-countdown-label { margin: 0 0 18px; color: #a7d6d4; font-size: 10px; }
+.snoopy-countdown-units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.snoopy-countdown-units > span { min-width: 0; display: grid; gap: 5px; justify-items: center; padding: 13px 4px; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; background: rgba(17,16,30,.36); }
+.snoopy-countdown-units strong { color: #f3d37d; font: 700 clamp(19px, 3vw, 29px)/1 'Manrope', sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(243,211,125,.25); }
+.snoopy-countdown-units small { color: #b6d2d3; font-size: 8px; text-transform: uppercase; letter-spacing: .7px; }
+.snoopy-countdown-message { min-height: 56px; display: grid; place-items: center; margin: 0; color: #f3d995; font: 650 14px 'Manrope', sans-serif; text-align: center; }
+.snoopy-countdown-icon { width: 68px; height: 68px; display: grid; place-items: center; border: 2px solid rgba(67,224,209,.5); border-radius: 22px; background: rgba(67,224,209,.09); font-size: 35px; }
+.snoopy-fishing-card { justify-items: stretch; text-align: left; }
+.snoopy-fishing-intro { display: flex; align-items: center; gap: 15px; }
+.snoopy-fishing-intro .snoopy-countdown-icon { flex: 0 0 68px; }
+.snoopy-fishing-intro > div { display: grid; gap: 6px; }
+.snoopy-fishing-intro .eyebrow { margin: 0; color: #8fe1d7; }
+.snoopy-fishing-intro p { margin: 0; color: #bdc9d4; font-size: 11px; line-height: 1.6; }
+.snoopy-odds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+.snoopy-odds-card { min-width: 0; display: grid; justify-items: center; gap: 7px; padding: 11px 6px; border: 1px solid rgba(213,233,255,.12); border-radius: 10px; background: rgba(255,255,255,.035); text-align: center; }
+.snoopy-odds-visual { width: 48px; height: 48px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: rgba(0,0,0,.18); font-size: 28px; }
+.snoopy-odds-card strong { color: #f3f8ff; font: 650 10px 'Manrope', sans-serif; }
+.snoopy-odds-card > span:last-child { color: #f3d37d; font-size: 9px; }
+.snoopy-fish-button { justify-self: center; min-width: 190px; }
+.snoopy-fishing-status { min-height: 16px; margin: -5px 0 0; color: #c8e7ff; font-size: 10px; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .snoopy-lights span { animation: none; }
+}
 .home-app-order { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .home-app-order li { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-raised); }
 .home-app-order-name { display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 10px; font-weight: 600; }
@@ -1630,6 +1618,22 @@ body[data-theme] .home-app-topps {
 .christmas-lights span:nth-child(odd) { --bulb-color: #ff4d5d; --bulb-glow: rgba(255, 53, 72, .82); }
 .christmas-lights span:nth-child(even) { --bulb-color: #45e68c; --bulb-glow: rgba(49, 236, 129, .78); animation-delay: .45s; }
 @keyframes christmas-light-glow { from { filter: brightness(.72); } to { filter: brightness(1.2); } }
+.christmas-snowfall { position: absolute; inset: 0 0 auto; height: 520px; z-index: -1; overflow: hidden; pointer-events: none; }
+.christmas-snowfall span { position: absolute; left: var(--snow-left); top: -30px; color: rgba(255,255,255,.78); font-size: var(--snow-size); text-shadow: 0 0 8px rgba(255,255,255,.5); animation: christmas-snowfall 10s linear var(--snow-delay) infinite; }
+@keyframes christmas-snowfall { to { transform: translate3d(38px, 620px, 0) rotate(300deg); } }
+.christmas-village { height: 125px; position: relative; margin: -18px 0 10px; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0 0 22px 22px; background: linear-gradient(180deg, transparent 0 35%, rgba(239,247,255,.11) 35% 100%); }
+.christmas-village-sun { width: 54px; height: 54px; position: absolute; top: 12px; right: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(255,225,159,.9), rgba(255,225,159,.15) 68%, transparent 70%); }
+.christmas-house { width: 92px; height: 58px; position: absolute; left: 18%; bottom: 12px; border: 2px solid #5a252c; border-top: 0; background: #a94750; }
+.christmas-house.small { width: 68px; height: 48px; left: 29%; bottom: 10px; background: #47785d; }
+.house-roof { width: 104px; height: 44px; position: absolute; left: -8px; top: -36px; clip-path: polygon(50% 0,100% 100%,0 100%); background: repeating-linear-gradient(135deg,#f8f6ed 0 8px,#bfc9c4 8px 12px); filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
+.christmas-house.small .house-roof { width: 80px; }
+.house-window { width: 20px; height: 20px; position: absolute; left: 36px; top: 13px; border: 3px solid #fff1b1; background: #ffd778; box-shadow: 0 0 13px #ffd778; }
+.christmas-house.small .house-window { left: 24px; top: 10px; }
+.christmas-pine { width: 62px; height: 76px; position: absolute; bottom: 8px; display: grid; place-items: end center; color: #2f8052; text-shadow: 0 -24px #3e9864, 0 -48px #246a45; }
+.christmas-pine span { position: absolute; bottom: 8px; width: 48px; height: 30px; border-radius: 50%; background: #2f8052; box-shadow: 0 -20px #3e9864, 0 -40px #246a45; font-size: 0; }
+.pine-left { left: 7%; }.pine-right { right: 10%; }
+.christmas-train { position: absolute; right: 22%; bottom: 4px; display: flex; align-items: center; gap: 5px; color: #f6bd62; font-size: 17px; }
+.christmas-train span:nth-child(2) { font-size: 29px; }
 .christmas-page .eyebrow { color: #90e2af; }
 .christmas-page h1 .heading-period { color: #e85a67; }
 .christmas-countdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
@@ -1644,6 +1648,55 @@ body[data-theme] .home-app-topps {
 .christmas-countdown-message { min-height: 112px; display: grid; place-items: center; margin: 0; color: #ffe6ad; font: 650 19px 'Manrope', sans-serif; text-align: center; }
 .christmas-countdown-message[hidden] { display: none; }
 .christmas-page-note { margin: 16px 0 0; color: #d3b6aa; font-size: 10px; line-height: 1.6; }
+.christmas-extras { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.christmas-feature-card { min-width: 0; padding: 20px; border: 1px solid rgba(255, 232, 187, .22); border-radius: 16px; background: rgba(20, 25, 20, .48); box-shadow: 0 16px 38px rgba(13, 30, 22, .18), inset 0 1px rgba(255,255,255,.06); backdrop-filter: blur(8px); }
+.christmas-feature-card h2 { margin: 3px 0 8px; color: #fff2df; font: 700 18px 'Manrope', sans-serif; }
+.christmas-feature-card p { color: #d9c1b5; font-size: 12px; line-height: 1.6; }
+.christmas-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.christmas-card-kicker { margin: 0 !important; color: #ffd789 !important; font-size: 8px !important; font-weight: 800; letter-spacing: 1.2px; }
+.christmas-daily-card { grid-column: span 7; }
+.christmas-santa-card { grid-column: span 5; }
+.christmas-game-card { grid-column: span 7; }
+.christmas-music-card { grid-column: span 5; }
+.christmas-apps-card { grid-column: 1 / -1; }
+.christmas-letter-card { grid-column: span 6; }
+.christmas-ornament-card { grid-column: span 6; }
+.christmas-letter-label { display: block; margin: 10px 0 6px; color: #ffe3a3; font-size: 9px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.christmas-letter-card textarea { width: 100%; min-height: 72px; resize: vertical; margin-bottom: 8px; padding: 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 9px; color: #fff4df; background: rgba(10,25,18,.5); font: 12px 'DM Sans', sans-serif; }
+.christmas-letter-status { min-height: 18px; margin: 8px 0 0 !important; color: #ffe3a3 !important; }
+.christmas-ornament-preview { height: 112px; display: grid; place-items: center; margin: 12px 0 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: radial-gradient(circle, rgba(255,255,255,.12), transparent 58%); }
+.christmas-ornament-preview span { width: 82px; height: 82px; display: grid; place-items: center; border: 3px solid rgba(255,255,255,.7); border-radius: 50%; color: #fff6d7; background: linear-gradient(145deg,#dc5261,#781e36); box-shadow: 0 10px 24px rgba(0,0,0,.28), inset 8px 8px 15px rgba(255,255,255,.18); font-size: 28px; }
+.christmas-ornament-preview[data-style="gold"] span { background: linear-gradient(145deg,#ffe89a,#b87518); }
+.christmas-ornament-preview[data-style="snow"] span { background: linear-gradient(145deg,#effcff,#70b2ca); }
+.christmas-ornament-preview[data-style="candy"] span { background: repeating-linear-gradient(135deg,#fff 0 8px,#e84d5b 8px 16px); }
+.christmas-ornament-preview[data-style="tree"] span { background: linear-gradient(145deg,#69d296,#1d6846); }
+.christmas-ornament-options { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; margin-bottom: 10px; }
+.christmas-ornament-options button { min-height: 38px; border: 1px solid rgba(255,255,255,.14); border-radius: 9px; background: rgba(255,255,255,.06); cursor: pointer; }
+.christmas-ornament-options button.is-active { border-color: #ffe3a3; background: rgba(255,211,127,.16); box-shadow: 0 0 12px rgba(255,211,127,.12); }
+.christmas-streak, .christmas-game-score { flex: 0 0 auto; padding: 6px 8px; border: 1px solid rgba(255,211,127,.28); border-radius: 999px; color: #ffe3a3; background: rgba(255,211,127,.08); font-size: 9px; font-weight: 800; }
+.christmas-quest-progress { height: 8px; overflow: hidden; margin: 14px 0; border-radius: 999px; background: rgba(0,0,0,.34); }
+.christmas-quest-progress span { width: 0; height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #f66c73, #ffd37f, #64d99b); transition: width .35s ease; }
+.christmas-action-button { min-height: 38px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 9px; color: #fff4df; background: linear-gradient(135deg, #256f4a, #174e38); font-size: 11px; font-weight: 800; cursor: pointer; }
+.christmas-action-button.gold { color: #34260d; border-color: transparent; background: linear-gradient(135deg, #ffe8a9, #e6ad4e); }
+.christmas-action-button:disabled { opacity: .55; cursor: default; }
+.christmas-sack { height: 86px; display: grid; place-items: center; margin: 8px 0; border: 1px solid rgba(255,211,127,.16); border-radius: 12px; background: radial-gradient(circle, rgba(255,211,127,.13), transparent 62%); }
+.christmas-sack span { font-size: 58px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.28)); }
+.christmas-sack.is-open span { animation: christmas-sack-pop .55s cubic-bezier(.2,.9,.3,1.3); }
+@keyframes christmas-sack-pop { 35% { transform: scale(1.22) rotate(-5deg); } 70% { transform: scale(.92) rotate(4deg); } }
+.christmas-memory-grid { display: grid; grid-template-columns: repeat(4, minmax(38px, 1fr)); gap: 8px; margin: 12px 0; }
+.christmas-memory-card { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; background: linear-gradient(145deg, #a93546, #762136); font-size: clamp(17px, 3vw, 25px); cursor: pointer; transition: transform .18s ease, background .18s ease; }
+.christmas-memory-card:hover { transform: translateY(-2px); }
+.christmas-memory-card.is-flipped { background: linear-gradient(145deg, #276f50, #194933); }
+.christmas-memory-card.is-matched { border-color: rgba(255,211,127,.65); background: rgba(255,211,127,.16); box-shadow: 0 0 14px rgba(255,211,127,.12); }
+.christmas-app-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+.christmas-app-links a { display: grid; grid-template-columns: 28px 1fr; align-items: center; min-height: 48px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; color: #fff2df; background: rgba(255,255,255,.055); text-decoration: none; font-size: 10px; font-weight: 800; }
+.christmas-app-links a:hover { background: rgba(255,255,255,.11); }
+@media (max-width: 760px) {
+  .christmas-extras { grid-template-columns: 1fr; }
+  .christmas-daily-card, .christmas-santa-card, .christmas-game-card, .christmas-music-card, .christmas-letter-card, .christmas-ornament-card, .christmas-apps-card { grid-column: 1; }
+  .christmas-village { height: 100px; }
+  .christmas-house { left: 10%; }.christmas-house.small { left: 27%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .christmas-lights span { animation: none; }
 }

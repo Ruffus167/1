@@ -1,0 +1,82 @@
+.admin-advent-rewards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.admin-advent-reward {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 27px 19px 19px;
+  border: 1.5px solid rgba(255, 207, 112, .82);
+  border-radius: 15px;
+  color: inherit;
+  background: radial-gradient(ellipse at 100% 0%, rgba(255, 190, 96, .18), transparent 50%), linear-gradient(145deg, #791e2a, #3e1720 76%);
+  box-shadow: inset 0 0 22px rgba(255, 201, 99, .045), 0 0 18px rgba(255, 201, 99, .12);
+  font: inherit;
+  animation: advent-reward-enter 540ms cubic-bezier(.2, .75, .25, 1) calc(var(--reward-order, 0) * 28ms) both;
+  text-align: left;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.admin-advent-reward:nth-child(even) {
+  background: radial-gradient(ellipse at 100% 0%, rgba(255, 190, 96, .14), transparent 50%), linear-gradient(145deg, #176b48, #103d2d 76%);
+}
+.admin-advent-reward::before {
+  position: absolute;
+  z-index: 0;
+  inset: -70% -30%;
+  background: conic-gradient(from 25deg, transparent 0 39%, rgba(255, 218, 145, .1) 48%, transparent 58% 100%);
+  content: "";
+  pointer-events: none;
+  animation: advent-reward-glint 15s linear infinite;
+}
+.admin-advent-lights {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 16px;
+  left: 16px;
+  height: 9px;
+  border-top: 1px solid rgba(255, 244, 202, .4);
+  background:
+    radial-gradient(circle, #fff6bf 0 1.4px, #ff625f 2px 3.3px, transparent 4px) 0 0 / 29px 9px repeat-x,
+    radial-gradient(circle, #fff6bf 0 1.4px, #67e69d 2px 3.3px, transparent 4px) 14px 0 / 29px 9px repeat-x;
+  filter: drop-shadow(0 0 3px rgba(255, 226, 144, .7));
+  animation: advent-lights-twinkle 1.3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.admin-advent-falling-tree {
+  position: absolute;
+  z-index: 0;
+  top: -25px;
+  left: var(--tree-x, 72%);
+  width: 18px;
+  height: 25px;
+  background: linear-gradient(90deg, #68d88b, #b0f2a0 48%, #278c5a);
+  clip-path: polygon(50% 0, 68% 28%, 60% 28%, 82% 53%, 69% 53%, 96% 81%, 59% 81%, 59% 100%, 41% 100%, 41% 81%, 4% 81%, 31% 53%, 18% 53%, 40% 28%, 32% 28%);
+  filter: drop-shadow(0 0 5px rgba(127, 245, 163, .65));
+  opacity: 0;
+  animation: advent-tree-fall var(--tree-duration, 6s) linear var(--tree-delay, 0s) infinite;
+  pointer-events: none;
+}
+.admin-advent-reward:hover,
+.admin-advent-reward:focus-visible { transform: translateY(-3px); border-color: #ffe0a2; box-shadow: inset 0 0 25px rgba(255, 201, 99, .08), 0 0 24px rgba(255, 201, 99, .2); }
+.admin-advent-reward:focus-visible { outline: 2px solid #fff4dc; outline-offset: 3px; }
+.admin-advent-reward[aria-pressed="true"] { border-color: #ffe0a2; box-shadow: inset 0 0 25px rgba(255, 201, 99, .08), 0 0 24px rgba(255, 201, 99, .2); }
+.advent-day-card { cursor: pointer; }
+.admin-advent-date, .admin-advent-reward h3, .admin-advent-reward p { position: relative; z-index: 2; }
+.admin-advent-date { margin: 0 0 11px !important; color: #ffd989 !important; font-size: 9px !important; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.admin-advent-reward h3 { margin: 0 0 8px; color: #fff4dc; font: 700 16px 'Manrope', sans-serif; text-shadow: 0 0 15px rgba(255, 208, 122, .16); }
+.admin-advent-reward p:last-child { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+@keyframes advent-reward-enter { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+@keyframes advent-reward-glint { to { transform: rotate(360deg); } }
+[data-motion="reduced"] .admin-advent-reward,
+[data-motion="reduced"] .admin-advent-reward::before,
+[data-motion="reduced"] .admin-advent-lights,
+[data-motion="reduced"] .admin-advent-falling-tree { animation: none !important; transition: none !important; }
+@keyframes advent-lights-twinkle { from { opacity: .58; } to { opacity: 1; } }
+@keyframes advent-tree-fall {
+  0% { top: -25px; transform: translateX(0) rotate(0); opacity: 0; }
+  12% { opacity: .82; }
+  88% { opacity: .75; }
+  100% { top: calc(100% + 25px); transform: translateX(42px) rotate(270deg); opacity: 0; }
+}

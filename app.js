@@ -1,6 +1,6 @@
 if (typeof document === 'undefined') {
-const CACHE_NAME = 'dayglow-shell-v13';
-const APP_SHELL = ['./', './index.html', './app.css', './legendary-celebration.css', './legendary-celebration.js', './autoclicker.html', './autoclicker.css', './autoclicker.js', import.meta.url, './christmas.html', './topps.html', './geometry.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'dayglow-shell-v15';
+const APP_SHELL = ['./', './index.html', './app.css', './advent-rewards.css', './legendary-celebration.css', './legendary-celebration.js', './autoclicker.html', './autoclicker.css', './autoclicker.js', import.meta.url, './christmas.html', './topps.html', './geometry.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -96,7 +96,7 @@ const MAX_PROFILE_AVATAR_BYTES = 256 * 1024;
 const MAX_PROFILE_IMAGE_INPUT_BYTES = 5 * 1024 * 1024;
 const MAX_HOME_BACKGROUND_BYTES = 1024 * 1024;
 const MAX_HOME_BACKGROUND_INPUT_BYTES = 5 * 1024 * 1024;
-const DEFAULT_HOME_APP_ORDER = ['calendar', 'chat', 'notifications', 'settings', 'browser-appearance', 'profile', 'trading', 'admin', 'report', 'seasonal', 'emojis', 'turkey-fishing', 'thanksgiving-feast', 'christmas', 'topps', 'geometry-dash', 'auto-clicker', 'advent-calendar', 'holiday-fishing', 'holiday-shop', 'text-color-fishing', 'christmas-tree', 'export', 'updates'];
+const DEFAULT_HOME_APP_ORDER = ['calendar', 'chat', 'notifications', 'settings', 'browser-appearance', 'profile', 'trading', 'admin', 'report', 'seasonal', 'emojis', 'turkey-fishing', 'thanksgiving-feast', 'christmas', 'snoopy-fishing', 'topps', 'geometry-dash', 'auto-clicker', 'college-football', 'advent-calendar', 'holiday-fishing', 'holiday-shop', 'text-color-fishing', 'christmas-tree', 'export', 'updates'];
 const HOME_APP_LABELS = Object.freeze({
   calendar: 'Calendar',
   chat: 'Messages',
@@ -112,6 +112,7 @@ const HOME_APP_LABELS = Object.freeze({
   'turkey-fishing': 'Turkey fishing',
   'thanksgiving-feast': 'Thanksgiving Feast',
   christmas: 'Christmas',
+  'snoopy-fishing': 'Snoopy Fishing',
   topps: 'Topps',
   'geometry-dash': 'Geometry Dash',
   'auto-clicker': 'Auto Clicker',
@@ -124,6 +125,17 @@ const HOME_APP_LABELS = Object.freeze({
   updates: 'Updates'
 });
 const ADVENT_UPDATE_DATE = new Date(2026, 11, 1);
+const SNOOPY_RELEASE_TIMESTAMP = Date.UTC(2026, 11, 10);
+const SNOOPY_CATCHES = Object.freeze([
+  { id: 'cat', name: 'Cat', odds: '50%', icon: '🐈' },
+  { id: 'dog', name: 'Dog', odds: '30%', icon: '🐕' },
+  { id: 'turtle', name: 'Turtle', odds: '12%', icon: '🐢' },
+  { id: 'fish', name: 'Fish', odds: '5%', icon: '🐟' },
+  { id: 'rufus', name: 'Rufus', odds: '2.5%', image: 'https://6a96bc103db6a220b8648eb6.imgix.net/sandbox/IMG_20261130_154658.jpg' },
+  { id: 'woodstock', name: 'Woodstock', odds: '0.4%', image: 'https://6a96bc103db6a220b8648eb6.imgix.net/sandbox/images%20(56).jpeg' },
+  { id: 'snoopy', name: 'Snoopy', odds: '0.1%', image: 'https://6a96bc103db6a220b8648eb6.imgix.net/sandbox/download%20-%202026-11-30T154859.552.jpeg' }
+]);
+const SNOOPY_CATCHES_BY_ID = new Map(SNOOPY_CATCHES.map((item) => [item.id, item]));
 const RANK_RARITIES = Object.freeze({
   Snow: 'Common',
   Present: 'Uncommon',
@@ -514,6 +526,26 @@ const elements = {
   dismissGlobalAnnouncement: document.querySelector('#dismissGlobalAnnouncement'),
   seasonalPage: document.querySelector('#seasonalPage'),
   profilePage: document.querySelector('#profilePage'),
+  snoopyFishingPage: document.querySelector('#snoopyFishingPage'),
+  snoopyPageEyebrow: document.querySelector('#snoopyPageEyebrow'),
+  snoopyPageSubtitle: document.querySelector('#snoopyPageSubtitle'),
+  snoopyCountdownGrid: document.querySelector('#snoopyCountdownGrid'),
+  snoopyCountdown: document.querySelector('#snoopyCountdown'),
+  snoopyCountdownDays: document.querySelector('#snoopyCountdownDays'),
+  snoopyCountdownHours: document.querySelector('#snoopyCountdownHours'),
+  snoopyCountdownMinutes: document.querySelector('#snoopyCountdownMinutes'),
+  snoopyCountdownSeconds: document.querySelector('#snoopyCountdownSeconds'),
+  snoopyFishingPanel: document.querySelector('#snoopyFishingPanel'),
+  snoopyOddsGrid: document.querySelector('#snoopyOddsGrid'),
+  snoopyFishButton: document.querySelector('#snoopyFishButton'),
+  snoopyFishingStatus: document.querySelector('#snoopyFishingStatus'),
+  profileSnoopyFishButton: document.querySelector('#profileSnoopyFishButton'),
+  profileSnoopyPet: document.querySelector('#profileSnoopyPet'),
+  profileSnoopyPetEmpty: document.querySelector('#profileSnoopyPetEmpty'),
+  profileSnoopyPetDisplay: document.querySelector('#profileSnoopyPetDisplay'),
+  profileSnoopyKeepsakes: document.querySelector('#profileSnoopyKeepsakes'),
+  profileSnoopyKeepsakesEmpty: document.querySelector('#profileSnoopyKeepsakesEmpty'),
+  profileSnoopyStatus: document.querySelector('#profileSnoopyStatus'),
   turkeyFishingPage: document.querySelector('#turkeyFishingPage'),
   turkeyFishButton: document.querySelector('#turkeyFishButton'),
   turkeySignInButton: document.querySelector('#turkeySignInButton'),
@@ -613,6 +645,7 @@ let currentUser = null;
 let currentProfile = null;
 let turkeyRingCatalog = [];
 let turkeyFishingInProgress = false;
+let snoopyFishingInProgress = false;
 let seasonalInfoState = null;
 let authMode = 'sign-in';
 let calendarModeRequestId = 0;
@@ -2936,6 +2969,171 @@ function calculateBlookScore(profile) {
     fishCaught;
 }
 
+function createSnoopyVisual(catchInfo, className) {
+  const visual = document.createElement('span');
+  visual.className = className;
+  visual.setAttribute('aria-hidden', 'true');
+  if (catchInfo.image) {
+    const image = document.createElement('img');
+    image.src = catchInfo.image;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => {
+      visual.textContent = '🐾';
+      visual.classList.add('snoopy-visual-fallback');
+    }, { once: true });
+    visual.append(image);
+  } else {
+    visual.textContent = catchInfo.icon;
+  }
+  return visual;
+}
+
+function renderSnoopyOdds() {
+  elements.snoopyOddsGrid.replaceChildren(...SNOOPY_CATCHES.map((catchInfo) => {
+    const card = document.createElement('article');
+    card.className = 'snoopy-odds-card';
+    card.append(createSnoopyVisual(catchInfo, 'snoopy-odds-visual'));
+    const name = document.createElement('strong');
+    name.textContent = catchInfo.name;
+    const odds = document.createElement('span');
+    odds.textContent = catchInfo.odds;
+    card.append(name, odds);
+    return card;
+  }));
+}
+
+function updateSnoopyCountdown() {
+  const remaining = SNOOPY_RELEASE_TIMESTAMP - Date.now();
+  const launched = remaining <= 0;
+  elements.snoopyCountdownGrid.hidden = launched;
+  elements.snoopyCountdown.hidden = launched;
+  elements.snoopyFishingPanel.hidden = !launched;
+  elements.snoopyPageEyebrow.lastChild.textContent = launched
+    ? ' SNOOPY FISHING IS OPEN'
+    : ' COUNTING DOWN TO SNOOPY FISHING';
+  elements.snoopyPageSubtitle.textContent = launched
+    ? 'Cast a line, meet the pond crew, and save your favorite as a pet.'
+    : 'A new little adventure is on its way.';
+  if (launched) {
+    elements.snoopyFishButton.disabled = snoopyFishingInProgress;
+    elements.snoopyFishButton.textContent = currentUser ? 'Cast your line' : 'Sign in to fish';
+    if (!currentUser && !elements.snoopyFishingStatus.textContent) {
+      elements.snoopyFishingStatus.textContent = 'Sign in to save your catches and choose a pet.';
+    } else if (currentUser && elements.snoopyFishingStatus.textContent === 'Sign in to save your catches and choose a pet.') {
+      elements.snoopyFishingStatus.textContent = '';
+    }
+    return;
+  }
+  const seconds = Math.floor(remaining / 1000);
+  elements.snoopyCountdownDays.textContent = String(Math.floor(seconds / 86_400)).padStart(2, '0');
+  elements.snoopyCountdownHours.textContent = String(Math.floor((seconds % 86_400) / 3_600)).padStart(2, '0');
+  elements.snoopyCountdownMinutes.textContent = String(Math.floor((seconds % 3_600) / 60)).padStart(2, '0');
+  elements.snoopyCountdownSeconds.textContent = String(seconds % 60).padStart(2, '0');
+}
+
+function renderSnoopyProfileHome() {
+  const snoopy = currentProfile?.snoopy;
+  const catches = Array.isArray(snoopy?.catches)
+    ? snoopy.catches.filter((item) =>
+      SNOOPY_CATCHES_BY_ID.has(item?.id) && Number.isSafeInteger(item.quantity) && item.quantity > 0
+    )
+    : [];
+  const equippedPet = SNOOPY_CATCHES_BY_ID.get(snoopy?.equipped_pet);
+  const ownedCatchIds = new Set(catches.map((item) => item.id));
+
+  elements.profileSnoopyPetEmpty.hidden = Boolean(currentUser && equippedPet);
+  elements.profileSnoopyPetEmpty.textContent = currentUser
+    ? 'Catch something in Snoopy Fishing to pick your first pet.'
+    : 'Sign in and catch something in Snoopy Fishing to choose a pet.';
+  elements.profileSnoopyPetDisplay.hidden = !equippedPet;
+  elements.profileSnoopyPetDisplay.replaceChildren();
+  if (equippedPet) {
+    const visual = createSnoopyVisual(equippedPet, 'snoopy-pet-visual');
+    const copy = document.createElement('div');
+    copy.className = 'snoopy-pet-copy';
+    const name = document.createElement('strong');
+    name.textContent = equippedPet.name;
+    const note = document.createElement('span');
+    const quantity = catches.find((item) => item.id === equippedPet.id)?.quantity ?? 1;
+    note.textContent = `Your pet · ${quantity} caught`;
+    copy.append(name, note);
+    elements.profileSnoopyPetDisplay.append(visual, copy);
+  }
+
+  elements.profileSnoopyKeepsakesEmpty.hidden = catches.length > 0;
+  elements.profileSnoopyKeepsakesEmpty.textContent = currentUser
+    ? 'Every Snoopy Fishing catch will become one of your keepsakes.'
+    : 'Sign in and start fishing to collect keepsakes.';
+  elements.profileSnoopyKeepsakes.replaceChildren(...SNOOPY_CATCHES
+    .filter((catchInfo) => ownedCatchIds.has(catchInfo.id))
+    .map((catchInfo) => {
+      const ownedCatch = catches.find((item) => item.id === catchInfo.id);
+      const card = document.createElement('article');
+      card.className = 'snoopy-keepsake-card';
+      card.append(createSnoopyVisual(catchInfo, 'snoopy-keepsake-visual'));
+      const name = document.createElement('strong');
+      name.textContent = catchInfo.name;
+      const count = document.createElement('span');
+      count.textContent = `×${ownedCatch.quantity}`;
+      const button = document.createElement('button');
+      button.className = 'snoopy-pet-button';
+      button.type = 'button';
+      button.dataset.snoopyPet = catchInfo.id;
+      button.textContent = snoopy?.equipped_pet === catchInfo.id ? 'Your pet' : 'Make pet';
+      button.disabled = !currentUser || snoopy?.equipped_pet === catchInfo.id;
+      card.append(name, count, button);
+      return card;
+    }));
+}
+
+async function fishForSnoopy() {
+  if (!currentUser) {
+    openAuthDialog();
+    return;
+  }
+  if (Date.now() < SNOOPY_RELEASE_TIMESTAMP || snoopyFishingInProgress) return;
+  snoopyFishingInProgress = true;
+  elements.snoopyFishingStatus.textContent = 'Casting your line…';
+  updateSnoopyCountdown();
+  try {
+    const result = await apiRequest('/snoopy/fish', { method: 'POST', body: {} });
+    currentProfile = result.profile;
+    currentUser = { ...currentUser, ...result.profile };
+    renderProfile();
+    const caughtInfo = SNOOPY_CATCHES_BY_ID.get(result.caught?.id);
+    if (!caughtInfo) throw new Error('The server returned an unknown Snoopy Fishing catch.');
+    elements.snoopyFishingStatus.textContent = result.new_discovery
+      ? `You caught ${caughtInfo.name}! A new keepsake has been added to your Home.`
+      : `You caught ${caughtInfo.name} again! You now have ${result.caught.quantity}.`;
+  } catch (error) {
+    elements.snoopyFishingStatus.textContent = `Your cast did not work: ${error.message}`;
+  } finally {
+    snoopyFishingInProgress = false;
+    updateSnoopyCountdown();
+  }
+}
+
+async function equipSnoopyPet(petId, button) {
+  button.disabled = true;
+  elements.profileSnoopyStatus.textContent = 'Updating your pet…';
+  try {
+    const result = await apiRequest('/profile/snoopy-pet', {
+      method: 'POST',
+      body: { pet_id: petId }
+    });
+    currentProfile = result.user;
+    currentUser = { ...currentUser, ...result.user };
+    renderProfile();
+    const pet = SNOOPY_CATCHES_BY_ID.get(petId);
+    elements.profileSnoopyStatus.textContent = `${pet.name} is now your pet.`;
+  } catch (error) {
+    elements.profileSnoopyStatus.textContent = `Your pet could not be changed: ${error.message}`;
+    button.disabled = false;
+  }
+}
+
 function renderProfile() {
     const username = currentProfile?.username ?? null;
     const rank = currentProfile?.rank ?? null;
@@ -2981,12 +3179,14 @@ function renderProfile() {
     renderProfileEmojis();
     renderProfileRings();
     renderProfileTextColors();
+    renderSnoopyProfileHome();
     elements.catchFishButton.disabled = !currentUser;
     elements.catchFishButton.textContent = currentUser ? 'Cast your line' : 'Sign in to fish';
     elements.catchStatus.textContent = currentUser
       ? `Current rank: ${rank ?? 'Snow'} · ${currentProfile?.fish_caught ?? 0} catches`
       : 'Sign in to start fishing and save your rank.';
     updateSeasonalAppVisibility();
+    updateSnoopyCountdown();
 }
 
 function createRingPreview(ringId) {
@@ -3926,6 +4126,290 @@ function updateChristmasCountdown() {
   );
 }
 
+const CHRISTMAS_QUEST_KEY = 'dayglow-christmas-quest';
+const CHRISTMAS_SACK_KEY = 'dayglow-christmas-sack';
+let christmasChimes = null;
+let christmasChimeTimer = null;
+
+function christmasTodayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function initChristmasQuest() {
+  const button = document.querySelector('#christmasQuestButton');
+  const progress = document.querySelector('#christmasQuestProgress');
+  const progressBar = progress?.closest('[role="progressbar"]');
+  if (!button || !progress) return;
+  let quest;
+  try { quest = JSON.parse(localStorage.getItem(CHRISTMAS_QUEST_KEY) || '{}'); } catch { quest = {}; }
+  const today = christmasTodayKey();
+  const completedToday = quest.lastClaimed === today;
+  const streak = Number.isSafeInteger(quest.streak) ? quest.streak : 0;
+  progress.style.width = completedToday ? '100%' : '25%';
+  progressBar?.setAttribute('aria-valuenow', completedToday ? '100' : '25');
+  document.querySelector('#christmasQuestStreak').textContent = `${streak} day${streak === 1 ? '' : 's'} streak`;
+  document.querySelector('#christmasQuestCopy').textContent = completedToday
+    ? 'Quest complete! A warm new ornament is glowing on today’s display.'
+    : 'Complete today’s cheerful challenge by lighting the next ornament.';
+  button.disabled = completedToday;
+  button.textContent = completedToday ? 'Ornament lit ✓' : 'Light today’s ornament';
+  button.onclick = () => {
+    const previousClaim = quest.lastClaimed;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+    quest = {
+      lastClaimed: today,
+      streak: previousClaim === yesterdayKey ? streak + 1 : previousClaim === today ? streak : 1
+    };
+    localStorage.setItem(CHRISTMAS_QUEST_KEY, JSON.stringify(quest));
+    initChristmasQuest();
+  };
+}
+
+function initSantaSack() {
+  const button = document.querySelector('#christmasSackButton');
+  const copy = document.querySelector('#christmasSackCopy');
+  const sack = document.querySelector('.christmas-sack');
+  if (!button || !copy) return;
+  const today = christmasTodayKey();
+  let surprise;
+  try { surprise = JSON.parse(localStorage.getItem(CHRISTMAS_SACK_KEY) || '{}'); } catch { surprise = {}; }
+  if (surprise.date === today) {
+    copy.textContent = `Today’s surprise: ${surprise.message}`;
+    button.disabled = true;
+    button.textContent = 'Surprise opened ✓';
+  }
+  button.onclick = () => {
+    const surprises = [
+      'a golden star from the North Pole',
+      'a peppermint snowflake ornament',
+      'a rare gingerbread high-five',
+      'a red-and-green memory combo',
+      'a warm wish for a perfect holiday'
+    ];
+    const message = surprises[Math.floor(Math.random() * surprises.length)];
+    surprise = { date: today, message };
+    localStorage.setItem(CHRISTMAS_SACK_KEY, JSON.stringify(surprise));
+    copy.textContent = `Today’s surprise: ${message}`;
+    button.disabled = true;
+    button.textContent = 'Surprise opened ✓';
+    sack?.classList.remove('is-open');
+    void sack?.offsetWidth;
+    sack?.classList.add('is-open');
+  };
+}
+
+function initChristmasMemoryGame() {
+  const grid = document.querySelector('#christmasMemoryGrid');
+  const reset = document.querySelector('#christmasGameReset');
+  const movesLabel = document.querySelector('#christmasGameMoves');
+  if (!grid || !reset) return;
+  let deck = ['🎄', '🎁', '🦌', '⭐', '🎄', '🎁', '🦌', '⭐'];
+  let openCards = [];
+  let matched = 0;
+  let moves = 0;
+  let locked = false;
+
+  const shuffle = () => {
+    deck = deck.map((value) => ({ value, sort: Math.random() })).sort((a, b) => a.sort - b.sort).map(({ value }) => value);
+  };
+
+  const render = () => {
+    grid.replaceChildren();
+    deck.forEach((symbol, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'christmas-memory-card';
+      card.dataset.index = String(index);
+      card.setAttribute('aria-label', `Hidden ornament ${index + 1}`);
+      card.textContent = '?';
+      card.onclick = () => {
+        if (locked || card.classList.contains('is-flipped') || card.classList.contains('is-matched')) return;
+        card.classList.add('is-flipped');
+        card.textContent = symbol;
+        card.setAttribute('aria-label', `Ornament ${symbol}`);
+        openCards.push(card);
+        if (openCards.length !== 2) return;
+        moves += 1;
+        movesLabel.textContent = `${moves} move${moves === 1 ? '' : 's'}`;
+        if (openCards[0].textContent === openCards[1].textContent) {
+          openCards.forEach((matchedCard) => matchedCard.classList.add('is-matched'));
+          openCards = [];
+          matched += 2;
+          if (matched === deck.length) movesLabel.textContent = `Complete in ${moves} moves!`;
+        } else {
+          locked = true;
+          window.setTimeout(() => {
+            openCards.forEach((closedCard) => {
+              closedCard.classList.remove('is-flipped');
+              closedCard.textContent = '?';
+            });
+            openCards = [];
+            locked = false;
+          }, 650);
+        }
+      };
+      grid.append(card);
+    });
+  };
+
+  const resetGame = () => {
+    shuffle();
+    openCards = [];
+    matched = 0;
+    moves = 0;
+    locked = false;
+    movesLabel.textContent = '0 moves';
+    render();
+  };
+  reset.onclick = resetGame;
+  resetGame();
+}
+
+function initChristmasChimes() {
+  const button = document.querySelector('#christmasMusicButton');
+  if (!button) return;
+  let playing = false;
+
+  const stopChimes = () => {
+    if (christmasChimeTimer) window.clearInterval(christmasChimeTimer);
+    christmasChimeTimer = null;
+    if (christmasChimes) {
+      christmasChimes.close().catch(() => {});
+      christmasChimes = null;
+    }
+  };
+
+  button.onclick = async () => {
+    if (playing) {
+      playing = false;
+      stopChimes();
+      button.textContent = 'Play chimes';
+      button.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) throw new Error('Audio is not supported by this browser.');
+      christmasChimes = new AudioContext();
+      await christmasChimes.resume();
+      const notes = [523.25, 659.25, 783.99, 659.25];
+      let noteIndex = 0;
+      const ring = () => {
+        if (!christmasChimes) return;
+        const oscillator = christmasChimes.createOscillator();
+        const gain = christmasChimes.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = notes[noteIndex++ % notes.length];
+        gain.gain.setValueAtTime(0.0001, christmasChimes.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.09, christmasChimes.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, christmasChimes.currentTime + 1);
+        oscillator.connect(gain).connect(christmasChimes.destination);
+        oscillator.start();
+        oscillator.stop(christmasChimes.currentTime + 1.05);
+      };
+      ring();
+      christmasChimeTimer = window.setInterval(ring, 1400);
+      playing = true;
+      button.textContent = 'Stop chimes';
+      button.setAttribute('aria-pressed', 'true');
+    } catch (error) {
+      button.textContent = 'Audio unavailable';
+      button.disabled = true;
+    }
+  };
+}
+
+const CHRISTMAS_WISH_KEY = 'dayglow-christmas-wish';
+const CHRISTMAS_ORNAMENT_KEY = 'dayglow-christmas-ornament';
+
+function initChristmasWish() {
+  const textarea = document.querySelector('#christmasWish');
+  const button = document.querySelector('#christmasWishButton');
+  const status = document.querySelector('#christmasWishStatus');
+  if (!textarea || !button || !status) return;
+
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(CHRISTMAS_WISH_KEY) || 'null'); } catch { saved = null; }
+  if (saved?.wish) {
+    textarea.value = saved.wish;
+    status.textContent = 'Your wish is tucked safely in the letter box.';
+  }
+
+  button.onclick = () => {
+    const wish = textarea.value.trim();
+    if (!wish) {
+      status.textContent = 'Write a little wish before sealing the letter.';
+      textarea.focus();
+      return;
+    }
+    localStorage.setItem(CHRISTMAS_WISH_KEY, JSON.stringify({ wish, date: christmasTodayKey() }));
+    status.textContent = 'Sealed with a North Pole stamp! 🎅';
+  };
+}
+
+function initChristmasOrnament() {
+  const preview = document.querySelector('#christmasOrnamentPreview');
+  const name = document.querySelector('#christmasOrnamentName');
+  const save = document.querySelector('#christmasOrnamentSave');
+  const options = document.querySelectorAll('[data-ornament]');
+  if (!preview || !name || !save) return;
+
+  const symbols = {
+    classic: '★',
+    gold: '★',
+    snow: '❄',
+    candy: '🍭',
+    tree: '✦'
+  };
+  const names = {
+    classic: 'Classic',
+    gold: 'Golden',
+    snow: 'Snowy',
+    candy: 'Candy',
+    tree: 'Evergreen'
+  };
+  let style = localStorage.getItem(CHRISTMAS_ORNAMENT_KEY) || 'classic';
+  if (!names[style]) style = 'classic';
+
+  const select = (nextStyle) => {
+    style = nextStyle;
+    preview.dataset.style = style;
+    preview.querySelector('span').textContent = symbols[style];
+    name.textContent = names[style];
+    options.forEach((option) => {
+      option.classList.toggle('is-active', option.dataset.ornament === style);
+      option.setAttribute('aria-pressed', option.dataset.ornament === style ? 'true' : 'false');
+    });
+  };
+
+  options.forEach((option) => {
+    option.onclick = () => select(option.dataset.ornament);
+  });
+  select(style);
+
+  save.onclick = () => {
+    localStorage.setItem(CHRISTMAS_ORNAMENT_KEY, style);
+    save.textContent = 'Hanging on the tree ✓';
+    save.disabled = true;
+    window.setTimeout(() => {
+      save.textContent = 'Hang my ornament';
+      save.disabled = false;
+    }, 1800);
+  };
+}
+
+function initChristmasExtras() {
+  initChristmasQuest();
+  initSantaSack();
+  initChristmasMemoryGame();
+  initChristmasChimes();
+  initChristmasWish();
+  initChristmasOrnament();
+}
+
 async function loadUpdateHistory() {
   elements.updatesStatus.textContent = '';
   elements.updateHistory.replaceChildren();
@@ -4074,6 +4558,7 @@ function setActivePage(pageName) {
     notifications: elements.notificationsPage,
     seasonal: elements.seasonalPage,
     profile: elements.profilePage,
+    'snoopy-fishing': elements.snoopyFishingPage,
     trading: elements.tradingPage,
     emojis: elements.emojisPage,
     'turkey-fishing': elements.turkeyFishingPage,
@@ -4110,6 +4595,7 @@ function setActivePage(pageName) {
     notifications: 'Notifications',
     seasonal: 'Fishing',
     profile: 'Profile',
+    'snoopy-fishing': 'Snoopy Fishing',
     trading: 'Gifts & trades',
     emojis: 'Emoji fishing',
     'turkey-fishing': seasonalInfoState?.ring_fishing_title ?? 'Turkey fishing',
@@ -4128,6 +4614,7 @@ function setActivePage(pageName) {
   }
   if (pageName === 'emojis' || pageName === 'profile') void loadEmojiCollection();
   if (pageName === 'turkey-fishing' || pageName === 'profile') void loadTurkeyFishing();
+  if (pageName === 'snoopy-fishing') updateSnoopyCountdown();
   if (pageName === 'thanksgiving-feast') void loadThanksgivingFeast();
   if (pageName === 'trading') void loadTrading();
   if (pageName === 'notifications') populateNotificationForm();
@@ -5263,6 +5750,12 @@ elements.profileFishButton.addEventListener('click', () => {
   setActivePage('seasonal');
   elements.fishingTab.click();
 });
+elements.profileSnoopyFishButton.addEventListener('click', () => setActivePage('snoopy-fishing'));
+elements.snoopyFishButton.addEventListener('click', () => void fishForSnoopy());
+elements.profileSnoopyKeepsakes.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-snoopy-pet]');
+  if (button && !button.disabled) void equipSnoopyPet(button.dataset.snoopyPet, button);
+});
 elements.profileAvatarInput.addEventListener('change', () => {
   const [file] = elements.profileAvatarInput.files ?? [];
   if (file) void uploadSelectedProfilePicture(file);
@@ -5922,6 +6415,10 @@ updateHomeClock();
 window.setInterval(updateHomeClock, 60 * 1000);
 updateChristmasCountdown();
 window.setInterval(updateChristmasCountdown, 1000);
+initChristmasExtras();
+renderSnoopyOdds();
+updateSnoopyCountdown();
+window.setInterval(updateSnoopyCountdown, 1000);
 checkReminders();
 restoreAppUpdateNotice();
 void checkForAppUpdate();

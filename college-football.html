@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+  <meta name="description" content="Pick from 130+ college football teams, play games, run a season, and follow the rankings.">
+  <title>College Football · Hoilday</title>
+  <link rel="stylesheet" href="./college-football.css">
+</head>
+<body>
+  <header class="cf-topbar">
+    <a class="cf-back" href="./index.html">← Hoilday</a>
+    <span class="cf-brand"><span aria-hidden="true">🏈</span> SATURDAY SIM</span>
+    <span class="cf-season-tag">2025 SEASON</span>
+  </header>
+  <main class="cf-shell">
+    <section class="cf-hero">
+      <div>
+        <p class="cf-kicker">YOUR COLLEGE FOOTBALL UNIVERSE</p>
+        <h1>Every Saturday<br><span>starts here.</span></h1>
+        <p class="cf-intro">Pick your team. Play the game. Make your run.</p>
+      </div>
+      <div class="cf-hero-ball" aria-hidden="true">🏈</div>
+    </section>
+
+    <nav class="cf-tabs" aria-label="Simulator modes">
+      <button class="cf-tab active" type="button" data-view="game">🏟️ <span>Game day</span></button>
+      <button class="cf-tab" type="button" data-view="season">📅 <span>My season</span></button>
+      <button class="cf-tab" type="button" data-view="rankings">🏆 <span>Rankings</span></button>
+    </nav>
+
+    <section class="cf-view active" id="gameView">
+      <div class="cf-section-heading">
+        <div><p class="cf-kicker">THE MATCHUP</p><h2>Set the stage</h2></div>
+        <button class="cf-quiet-button" id="randomMatchup" type="button">🎲 Random matchup</button>
+      </div>
+      <div class="cf-matchup-card">
+        <div class="cf-team-picker">
+          <label for="awayTeam">VISITOR</label>
+          <select id="awayTeam" aria-label="Visiting team"></select>
+          <span class="cf-team-rating" id="awayRating"></span>
+        </div>
+        <div class="cf-at">@</div>
+        <div class="cf-team-picker home-picker">
+          <label for="homeTeam">HOME TEAM</label>
+          <select id="homeTeam" aria-label="Home team"></select>
+          <span class="cf-team-rating" id="homeRating"></span>
+        </div>
+        <label class="cf-neutral-toggle"><input id="neutralSite" type="checkbox"> Neutral site</label>
+        <button class="cf-primary-button" id="startGame" type="button">Kick off game <span>→</span></button>
+      </div>
+
+      <section class="cf-game-card" id="gameCard" aria-live="polite">
+        <div class="cf-scoreboard">
+          <div class="cf-score-team" id="scoreAway">
+            <span class="cf-score-name">AWAY</span><strong>0</strong><small>0-0</small>
+          </div>
+          <div class="cf-score-center"><span class="cf-live-dot"></span><strong id="gameClock">READY</strong><small id="gameSituation">Pick a matchup to begin</small></div>
+          <div class="cf-score-team" id="scoreHome">
+            <span class="cf-score-name">HOME</span><strong>0</strong><small>0-0</small>
+          </div>
+        </div>
+        <div class="cf-field-line"><span>1ST</span><span>2ND</span><span>3RD</span><span>4TH</span></div>
+        <div class="cf-drive-row">
+          <span id="possessionLabel">🏈 Possession</span>
+          <span id="downLabel">Start a game to see the action</span>
+        </div>
+        <div class="cf-play-log" id="playLog" aria-label="Play-by-play" aria-live="polite">
+          <div class="cf-empty-play"><span>🏟️</span><strong>It's almost game time</strong><p>Choose two teams and kick off to start the play-by-play.</p></div>
+        </div>
+        <div class="cf-game-actions">
+          <button class="cf-primary-button" id="nextPlay" type="button" disabled>Sim next play <span>→</span></button>
+          <button class="cf-secondary-button" id="finishGame" type="button" disabled>Sim to final</button>
+        </div>
+        <p class="cf-game-result" id="gameResult" role="status"></p>
+      </section>
+    </section>
+
+    <section class="cf-view" id="seasonView" hidden>
+      <div class="cf-section-heading">
+        <div><p class="cf-kicker">BUILD A LEGACY</p><h2>Your season</h2></div>
+        <span class="cf-season-pill" id="seasonStatus">NO SEASON STARTED</span>
+      </div>
+      <div class="cf-season-setup" id="seasonSetup">
+        <div><h3>Choose your program</h3><p>Play a 12-game schedule, track your record, then see where you land in the national rankings.</p></div>
+        <label for="seasonTeam">Your team<select id="seasonTeam"></select></label>
+        <button class="cf-primary-button" id="startSeason" type="button">Start my season <span>→</span></button>
+      </div>
+      <div class="cf-season-dashboard" id="seasonDashboard" hidden>
+        <div class="cf-season-record"><span class="cf-season-team-mark" id="seasonTeamMark">CF</span><div><p id="seasonTeamConference">TEAM</p><h3 id="seasonTeamName">My Team</h3></div><strong id="seasonRecord">0–0</strong></div>
+        <div class="cf-season-progress"><div><span id="seasonWeekLabel">WEEK 1 OF 12</span><span id="seasonProgressLabel">0%</span></div><span class="cf-progress-track"><i id="seasonProgress"></i></span></div>
+        <div class="cf-schedule-list" id="scheduleList"></div>
+        <div class="cf-season-actions">
+          <button class="cf-primary-button" id="simWeek" type="button">Sim next week <span>→</span></button>
+          <button class="cf-secondary-button" id="simSeason" type="button">Sim rest of season</button>
+          <button class="cf-quiet-button" id="newSeason" type="button">Start a new season</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cf-view" id="rankingsView" hidden>
+      <div class="cf-section-heading">
+        <div><p class="cf-kicker">THE NATIONAL PICTURE</p><h2>Top 25 rankings</h2></div>
+        <span class="cf-season-pill" id="rankingsLabel">PRESEASON</span>
+      </div>
+      <div class="cf-rankings-card">
+        <div class="cf-ranking-head"><span>RK</span><span>TEAM</span><span>CONF.</span><span>RECORD</span><span>OVR</span></div>
+        <div id="rankingsList"></div>
+      </div>
+      <p class="cf-footnote">Rankings update as your season results come in. Team ratings and game outcomes are simulated.</p>
+    </section>
+    <footer class="cf-footer">A little Saturday magic. Built for the love of the game. <span>🏈</span></footer>
+  </main>
+  <script src="./college-football.js"></script>
+  <script>
+    const token = localStorage.getItem('dayglow-server-session');
+    let active = false;
+    async function pingPresence() {
+      if (!token) return;
+      const app = document.visibilityState === 'visible' && document.hasFocus() ? 'college-football' : undefined;
+      try {
+        await fetch('/api/presence/ping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ app })
+        });
+      } catch {}
+    }
+    function updatePresence() {
+      const next = document.visibilityState === 'visible' && document.hasFocus();
+      if (next !== active) { active = next; void pingPresence(); }
+    }
+    document.addEventListener('visibilitychange', updatePresence);
+    window.addEventListener('focus', updatePresence);
+    window.addEventListener('blur', updatePresence);
+    void pingPresence();
+    window.setInterval(pingPresence, 30000);
+  </script>
+</body>
+</html>

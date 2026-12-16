@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark;
+  font-family: "DM Sans", sans-serif;
+  background: #0c1713;
+  color: #f5f4e9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 82% 0%, #173c2b 0, transparent 37%), #0c1713; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+.cf-topbar { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 max(22px, calc((100% - 1120px) / 2)); border-bottom: 1px solid rgba(255,255,255,.09); background: rgba(8,17,13,.86); }
+.cf-back { color: #cbd5ca; text-decoration: none; font-size: 13px; font-weight: 700; }
+.cf-back:hover { color: #fff; }
+.cf-brand { display: flex; align-items: center; gap: 9px; font-family: Oswald, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 1.4px; }
+.cf-season-tag,.cf-season-pill { padding: 7px 10px; border: 1px solid rgba(179,223,131,.23); border-radius: 999px; color: #c3e793; background: rgba(98,145,62,.13); font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+.cf-shell { width: min(100% - 40px, 1040px); margin: 0 auto; }
+.cf-hero { position: relative; min-height: 260px; display: flex; align-items: center; justify-content: space-between; overflow: hidden; padding: 42px 58px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; margin: 30px 0 20px; background: linear-gradient(112deg, #173b2a 0%, #1a4b30 49%, #245a38 100%); box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+.cf-hero::before,.cf-hero::after { position: absolute; content: ""; pointer-events: none; }
+.cf-hero::before { width: 450px; height: 450px; right: 4%; top: -290px; border: 1px solid rgba(223,240,201,.09); border-radius: 50%; box-shadow: 0 0 0 42px rgba(223,240,201,.025), 0 0 0 95px rgba(223,240,201,.025); }
+.cf-hero::after { width: 45%; height: 1px; right: 0; bottom: 57px; background: rgba(223,240,201,.16); box-shadow: 0 -21px rgba(223,240,201,.08),0 21px rgba(223,240,201,.08); }
+.cf-kicker { margin: 0 0 8px; color: #a7d57c; font-size: 10px; font-weight: 800; letter-spacing: 1.7px; }
+.cf-hero h1,.cf-section-heading h2 { margin: 0; font-family: Oswald, sans-serif; font-weight: 700; letter-spacing: -.5px; }
+.cf-hero h1 { font-size: clamp(38px, 6vw, 62px); line-height: .99; text-transform: uppercase; }
+.cf-hero h1 span { color: #c8ec95; }
+.cf-intro { margin: 13px 0 0; color: #d3ddce; font-size: 14px; }
+.cf-hero-ball { z-index: 1; padding-right: 45px; font-size: clamp(72px, 13vw, 128px); filter: drop-shadow(0 18px 16px rgba(0,0,0,.28)); transform: rotate(-17deg); }
+.cf-tabs { display: flex; gap: 7px; padding: 5px; border: 1px solid rgba(255,255,255,.09); border-radius: 13px; background: #111f19; }
+.cf-tab { flex: 1; min-height: 47px; display: flex; justify-content: center; align-items: center; gap: 9px; border: 0; border-radius: 9px; color: #a9b5a9; background: transparent; font-size: 13px; font-weight: 700; }
+.cf-tab:hover { color: #fff; background: rgba(255,255,255,.05); }
+.cf-tab.active { color: #1b2919; background: #c8ec95; }
+.cf-view { padding: 26px 0 0; }
+.cf-view[hidden] { display: none; }
+.cf-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+.cf-section-heading h2 { font-size: 29px; }
+.cf-quiet-button,.cf-secondary-button { min-height: 39px; padding: 0 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; color: #d7e0d4; background: #15231c; font-size: 12px; font-weight: 700; }
+.cf-quiet-button:hover,.cf-secondary-button:hover { border-color: rgba(198,236,149,.4); color: #fff; }
+.cf-matchup-card,.cf-game-card,.cf-season-setup,.cf-season-dashboard,.cf-rankings-card { border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: linear-gradient(145deg, #14221b, #101b16); box-shadow: 0 12px 30px rgba(0,0,0,.12); }
+.cf-matchup-card { display: grid; grid-template-columns: minmax(0,1fr) 30px minmax(0,1fr); align-items: center; gap: 18px; padding: 23px; }
+.cf-team-picker { display: grid; gap: 9px; }
+.cf-team-picker label,.cf-season-setup label { color: #a8b7a9; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
+.cf-team-picker select,.cf-season-setup select { width: 100%; height: 48px; padding: 0 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; outline: 0; color: #f7f7ef; background: #1b2b22; font-size: 14px; font-weight: 700; }
+.cf-team-picker select:focus,.cf-season-setup select:focus { border-color: #b6e482; box-shadow: 0 0 0 3px rgba(182,228,130,.13); }
+.cf-team-picker option { color: #f7f7ef; background: #17241c; }
+.cf-team-rating { color: #b9c9b9; font-size: 11px; }
+.cf-at { align-self: center; padding-top: 21px; color: #77877b; font-family: Oswald, sans-serif; font-size: 16px; }
+.cf-neutral-toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: #b7c3b6; font-size: 12px; }
+.cf-neutral-toggle input { accent-color: #b6e482; }
+.cf-primary-button { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 17px; border: 0; border-radius: 9px; color: #1b2919; background: #c8ec95; font-size: 12px; font-weight: 800; transition: background .15s, transform .15s; }
+.cf-primary-button:hover:not(:disabled) { background: #d8f6ac; transform: translateY(-1px); }
+.cf-primary-button:disabled,.cf-secondary-button:disabled { opacity: .42; cursor: not-allowed; }
+.cf-matchup-card > .cf-primary-button { grid-column: 1 / -1; }
+.cf-game-card { margin-top: 17px; overflow: hidden; }
+.cf-scoreboard { min-height: 119px; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: center; gap: 10px; padding: 18px 24px; background: linear-gradient(110deg, #1d3828, #14231b); }
+.cf-score-team { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; }
+.cf-score-team:last-child { text-align: right; }
+.cf-score-name { grid-column: 1 / -1; color: #b3c5b2; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+.cf-score-team strong { font-family: Oswald, sans-serif; font-size: 25px; }
+.cf-score-team small { color: #c3d1c1; font-size: 10px; }
+.cf-score-center { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.cf-score-center strong { font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 1px; }
+.cf-score-center small { color: #bfccbf; font-size: 10px; }
+.cf-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #a4d873; box-shadow: 0 0 10px rgba(164,216,115,.65); }
+.cf-field-line { display: grid; grid-template-columns: repeat(4,1fr); padding: 8px 20px; border-block: 1px solid rgba(255,255,255,.08); color: #9bab9b; background: #15231b; font-size: 8px; font-weight: 800; letter-spacing: 1px; text-align: center; }
+.cf-drive-row { display: flex; justify-content: space-between; gap: 12px; padding: 13px 20px; color: #d3e2cb; font-size: 10px; font-weight: 700; }
+.cf-drive-row span:last-child { color: #aab8a9; text-align: right; }
+.cf-play-log { max-height: 330px; min-height: 170px; overflow: auto; padding: 0 20px 10px; }
+.cf-empty-play { min-height: 145px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #91a190; text-align: center; }
+.cf-empty-play span { margin-bottom: 7px; font-size: 28px; }
+.cf-empty-play strong { color: #d8e1d3; font-size: 13px; }
+.cf-empty-play p { margin: 5px 0; font-size: 11px; }
+.cf-play { display: grid; grid-template-columns: 43px 1fr auto; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.cf-play-time { color: #b5d990; font-family: Oswald, sans-serif; font-size: 12px; }
+.cf-play-copy { color: #d4dfd1; font-size: 11px; line-height: 1.4; }
+.cf-play-copy strong { color: #fff; }
+.cf-play-yard { color: #8d9c8e; font-size: 9px; white-space: nowrap; }
+.cf-play.scoring .cf-play-copy { color: #cbed9b; }
+.cf-game-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 13px 20px; border-top: 1px solid rgba(255,255,255,.08); background: #111d16; }
+.cf-game-result { min-height: 0; margin: 0; color: #c8ec95; font-size: 12px; font-weight: 700; text-align: center; }
+.cf-game-result:not(:empty) { padding: 0 14px 14px; }
+.cf-season-setup { display: grid; grid-template-columns: 1.3fr 1fr auto; align-items: end; gap: 20px; padding: 24px; }
+.cf-season-setup h3,.cf-season-setup p { margin: 0; }
+.cf-season-setup h3,.cf-season-record h3 { font-family: Oswald, sans-serif; font-size: 21px; }
+.cf-season-setup p { max-width: 400px; margin-top: 7px; color: #a7b5a6; font-size: 11px; line-height: 1.55; }
+.cf-season-setup label { display: grid; gap: 9px; }
+.cf-season-dashboard { padding: 18px; }
+.cf-season-record { display: flex; align-items: center; gap: 12px; padding: 3px 4px 17px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.cf-season-team-mark { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; color: #17301e; background: #c8ec95; font-family: Oswald, sans-serif; font-weight: 700; }
+.cf-season-record p,.cf-season-record h3 { margin: 0; }
+.cf-season-record p { color: #a5b49f; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.cf-season-record h3 { margin-top: 2px; }
+.cf-season-record > strong { margin-left: auto; font-family: Oswald, sans-serif; font-size: 27px; }
+.cf-season-progress { display: grid; gap: 8px; padding: 14px 4px; }
+.cf-season-progress > div { display: flex; justify-content: space-between; color: #aebdae; font-size: 9px; font-weight: 800; letter-spacing: .8px; }
+.cf-progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #2a382d; }
+.cf-progress-track i { width: 0; height: 100%; display: block; border-radius: inherit; background: #bce58b; transition: width .25s; }
+.cf-schedule-list { display: grid; gap: 5px; }
+.cf-schedule-game { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 10px; min-height: 42px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.065); border-radius: 8px; background: rgba(255,255,255,.025); }
+.cf-schedule-game.is-next { border-color: rgba(193,232,146,.3); background: rgba(134,177,89,.1); }
+.cf-schedule-game.is-done { opacity: .72; }
+.cf-schedule-week { color: #a2b197; font-size: 9px; font-weight: 800; }
+.cf-schedule-opponent { color: #e4e9dc; font-size: 11px; font-weight: 700; }
+.cf-schedule-result { color: #bdcebb; font-size: 10px; font-weight: 700; text-align: right; }
+.cf-schedule-result.win { color: #c9ef9a; }
+.cf-schedule-result.loss { color: #f49b8b; }
+.cf-season-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cf-season-actions .cf-quiet-button { margin-left: auto; }
+.cf-ranking-head,.cf-ranking-row { display: grid; grid-template-columns: 48px minmax(130px,1fr) 1fr 76px 45px; align-items: center; gap: 10px; padding: 11px 15px; }
+.cf-ranking-head { color: #8fa08e; background: #1a2a20; font-size: 8px; font-weight: 800; letter-spacing: 1px; }
+.cf-ranking-row { min-height: 43px; border-top: 1px solid rgba(255,255,255,.055); color: #dbe3d7; font-size: 10px; }
+.cf-ranking-row:nth-child(even) { background: rgba(255,255,255,.018); }
+.cf-rank-number { color: #bfe88f; font-family: Oswald, sans-serif; font-size: 13px; }
+.cf-rank-name { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+.cf-rank-mark { width: 23px; height: 23px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.14); border-radius: 7px; color: #bfe88f; background: #263a2a; font-size: 8px; font-weight: 800; }
+.cf-rank-conference,.cf-rank-record { color: #a7b4a5; }
+.cf-rank-rating { font-family: Oswald, sans-serif; font-size: 13px; }
+.cf-footnote { margin: 10px 0 0; color: #859386; font-size: 10px; }
+.cf-footer { display: flex; justify-content: center; gap: 7px; padding: 32px 0 26px; color: #7e8d80; font-size: 10px; }
+
+@media (max-width: 680px) {
+  .cf-topbar { height: 54px; padding-inline: 15px; }
+  .cf-brand { font-size: 13px; letter-spacing: 1px; }
+  .cf-season-tag { padding: 6px 7px; font-size: 8px; }
+  .cf-shell { width: min(100% - 24px, 1040px); }
+  .cf-hero { min-height: 205px; padding: 28px 22px; margin-top: 16px; }
+  .cf-hero-ball { padding-right: 0; font-size: 68px; }
+  .cf-intro { max-width: 230px; font-size: 12px; }
+  .cf-tabs { gap: 3px; }
+  .cf-tab { gap: 5px; font-size: 11px; }
+  .cf-tab span { font-size: 10px; }
+  .cf-section-heading h2 { font-size: 24px; }
+  .cf-matchup-card { gap: 9px; padding: 15px; }
+  .cf-team-picker select { height: 43px; padding-inline: 7px; font-size: 11px; }
+  .cf-team-picker label { font-size: 8px; letter-spacing: .9px; }
+  .cf-at { padding-top: 17px; font-size: 13px; }
+  .cf-scoreboard { min-height: 105px; grid-template-columns: 1fr 1fr 1fr; padding: 14px 11px; }
+  .cf-score-team { gap: 2px 4px; }
+  .cf-score-team strong { font-size: 21px; }
+  .cf-score-team small { font-size: 8px; }
+  .cf-score-center strong { font-size: 12px; }
+  .cf-score-center small { max-width: 110px; font-size: 8px; }
+  .cf-drive-row { padding-inline: 12px; font-size: 9px; }
+  .cf-play-log { padding-inline: 12px; }
+  .cf-play { grid-template-columns: 38px 1fr; gap: 7px; }
+  .cf-play-yard { grid-column: 2; }
+  .cf-season-setup { grid-template-columns: 1fr; gap: 14px; padding: 17px; }
+  .cf-season-setup .cf-primary-button { width: 100%; }
+  .cf-season-dashboard { padding: 11px; }
+  .cf-ranking-head,.cf-ranking-row { grid-template-columns: 30px minmax(110px,1fr) 68px 47px; gap: 5px; padding-inline: 8px; }
+  .cf-ranking-head span:nth-child(3),.cf-ranking-row > .cf-rank-conference { display: none; }
+  .cf-ranking-row { font-size: 9px; }
+  .cf-rank-name { gap: 5px; }
+  .cf-season-actions .cf-quiet-button { margin-left: 0; }
+}

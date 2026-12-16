@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent
 DATABASE = Path(os.environ.get("DAYGLOW_DATABASE", Path.home() / ".dayglow.sqlite3"))
 PORT = int(os.environ.get("PORT", "4173"))
 ADMIN_USERNAME = "rufus"
+SNOOPY_RELEASE_AT = datetime(2026, 12, 10, tzinfo=timezone.utc)
 BAN_DURATIONS = {300, 3_600, 86_400, 604_800, 2_592_000, 7_776_000, 31_536_000}
 AUTO_CHAT_BAN_DURATION = 300
 CHAT_CHARACTER_FLOOD_PATTERN = re.compile(r"(.)\1{6,}", re.DOTALL)
@@ -84,6 +85,16 @@ EMOJI_CATALOG = (
 )
 EMOJIS_BY_ID = {item["id"]: item for item in EMOJI_CATALOG}
 EMOJI_SYMBOLS = {item["id"]: item["symbol"] for item in EMOJI_CATALOG}
+SNOOPY_CATCH_WEIGHTS = (
+    ("cat", 5_000),
+    ("dog", 3_000),
+    ("turtle", 1_200),
+    ("fish", 500),
+    ("rufus", 250),
+    ("woodstock", 40),
+    ("snoopy", 10),
+)
+SNOOPY_CATCH_IDS = {catch_id for catch_id, _ in SNOOPY_CATCH_WEIGHTS}
 RING_CATALOG = (
     {"id": "white", "name": "White", "odds": 49.975, "weight": 49_975},
     {"id": "red", "name": "Red", "odds": 30, "weight": 30_000},
@@ -290,6 +301,24 @@ HOLIDAY_SHOP = {
     "gummy_text_color": {"name": "Gummy text color", "currency": "gummy_bears", "price": 34, "type": "color", "item_id": "gummy_text_color", "day": 10},
     "candy_cane_rank": {"name": "Candy Cane rank", "currency": "candy_canes", "price": 368, "type": "rank", "item_id": "Candy Cane", "day": 10},
 }
+HOLIDAY_DAILY_QUESTS = {
+    "open_door": {
+        "title": "Open today's Advent door",
+        "description": "Claim today's Advent reward.",
+        "event": "door",
+        "target": 1,
+        "reward_currency": "candy_canes",
+        "reward_amount": 2,
+    },
+    "holiday_catches": {
+        "title": "Cast a festive line",
+        "description": "Catch 3 Holiday fish today.",
+        "event": "catch",
+        "target": 3,
+        "reward_currency": "gummy_bears",
+        "reward_amount": 1,
+    },
+}
 CATEGORIES = {"violet", "coral", "mint", "blue", "yellow", "pink", "orange", "teal", "indigo"}
 DB_LOCK = threading.RLock()
 THANKSGIVING_TIMEZONE = ZoneInfo("America/New_York")
@@ -348,6 +377,20 @@ def thanksgiving_app_available(at=None):
 def thanksgiving_event_active(at=None):
     now = thanksgiving_datetime(at)
     return THANKSGIVING_UNLOCK_AT <= now < THANKSGIVING_CLOSE_AT
+
+
+def snoopy_update_released(at=None):
+    if at is None:
+        at = datetime.now(timezone.utc)
+    elif isinstance(at, (int, float)):
+        at = datetime.fromtimestamp(at, timezone.utc)
+    elif isinstance(at, date) and not isinstance(at, datetime):
+        at = datetime(at.year, at.month, at.day, tzinfo=timezone.utc)
+    elif not isinstance(at, datetime):
+        raise TypeError("Snoopy Fishing release time must be a date or datetime.")
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
+    return at.astimezone(timezone.utc) >= SNOOPY_RELEASE_AT
 
 
 def thanksgiving_dishes_payload(completed_dishes=(), dish_progress=None):
@@ -428,6 +471,17 @@ def fishing_text_color_for_roll(roll, at=None):
     if christmas_season_active(at) and 3_890 <= roll < 3_940:
         return "base_christmas_text_color"
     return None
+
+
+def snoopy_catch_for_roll(roll):
+    if type(roll) is not int or not 0 <= roll < 10_000:
+        raise ValueError("Snoopy Fishing roll must be between 0 and 9999.")
+    boundary = 0
+    for catch_id, weight in SNOOPY_CATCH_WEIGHTS:
+        boundary += weight
+        if roll < boundary:
+            return catch_id
+    raise RuntimeError("Snoopy Fishing odds must total exactly 100%.")
 
 
 def emoji_for_roll(roll):
@@ -704,6 +758,68 @@ def add_holiday_item(db, user_id, item_id, now, quantity=1):
     )
 
 
+def update_holiday_daily_quest(db, user_id, event, today):
+    if today.year != ADVENT_YEAR or today.month != 12 or not 1 <= today.day <= 25:
+        return
+    for quest_id, quest in HOLIDAY_DAILY_QUESTS.items():
+        if quest["event"] != event:
+            continue
+        db.execute(
+            """INSERT INTO holiday_daily_quests (user_id, quest_date, quest_id, progress)
+               VALUES (?, ?, ?, 1)
+               ON CONFLICT(user_id, quest_date, quest_id) DO UPDATE SET
+                 progress = MIN(progress + 1, ?)""",
+            (user_id, today.isoformat(), quest_id, quest["target"]),
+        )
+
+
+def holiday_daily_quests_payload(db, user_id, today):
+    if today.year != ADVENT_YEAR or today.month != 12 or not 1 <= today.day <= 25:
+        return []
+    quest_date = today.isoformat()
+    rows = {
+        row["quest_id"]: row
+        for row in db.execute(
+            """SELECT quest_id, progress, claimed_at FROM holiday_daily_quests
+               WHERE user_id = ? AND quest_date = ?""",
+            (user_id, quest_date),
+        ).fetchall()
+    }
+    return [
+        {
+            "id": quest_id,
+            "title": quest["title"],
+            "description": quest["description"],
+            "progress": rows.get(quest_id, {"progress": 0})["progress"],
+            "target": quest["target"],
+            "reward_currency": quest["reward_currency"],
+            "reward_amount": quest["reward_amount"],
+            "claimed": bool(rows.get(quest_id, {"claimed_at": None})["claimed_at"]),
+        }
+        for quest_id, quest in HOLIDAY_DAILY_QUESTS.items()
+    ]
+
+
+def holiday_fishing_journal_payload(db, user_id):
+    counts = {
+        row["caught_id"]: row["count"]
+        for row in db.execute(
+            """SELECT caught_id, COUNT(*) AS count FROM holiday_fishing_journal
+               WHERE user_id = ? GROUP BY caught_id""",
+            (user_id,),
+        ).fetchall()
+    }
+    recent = db.execute(
+        """SELECT caught_id, caught_at, newly_unlocked FROM holiday_fishing_journal
+           WHERE user_id = ? ORDER BY caught_at DESC, id DESC LIMIT 20""",
+        (user_id,),
+    ).fetchall()
+    return {
+        "counts": counts,
+        "recent": [dict(row) for row in recent],
+    }
+
+
 def grant_advent_reward(db, user, day, now):
     reward = ADVENT_REWARDS[day - 1]
     grants = reward["grants"]
@@ -958,6 +1074,38 @@ def initialize():
                 PRIMARY KEY (user_id, item_id)
             );
             CREATE TABLE IF NOT EXISTS holiday_fish_cooldowns (
+                user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                fish_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS holiday_fishing_journal (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                caught_id TEXT NOT NULL,
+                caught_at INTEGER NOT NULL,
+                newly_unlocked INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS holiday_fishing_journal_user_recent
+                ON holiday_fishing_journal(user_id, caught_at DESC, id DESC);
+            CREATE TABLE IF NOT EXISTS holiday_daily_quests (
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                quest_date TEXT NOT NULL,
+                quest_id TEXT NOT NULL,
+                progress INTEGER NOT NULL DEFAULT 0 CHECK(progress >= 0),
+                claimed_at INTEGER,
+                PRIMARY KEY (user_id, quest_date, quest_id)
+            );
+            CREATE TABLE IF NOT EXISTS snoopy_catches (
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                catch_id TEXT NOT NULL,
+                quantity INTEGER NOT NULL DEFAULT 1 CHECK(quantity > 0),
+                first_caught_at INTEGER NOT NULL,
+                PRIMARY KEY (user_id, catch_id)
+            );
+            CREATE TABLE IF NOT EXISTS snoopy_profile (
+                user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                equipped_pet TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE IF NOT EXISTS snoopy_fish_cooldowns (
                 user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
                 fish_at INTEGER NOT NULL
             );
@@ -1350,6 +1498,14 @@ class Handler(SimpleHTTPRequestHandler):
             ).fetchall()
         }
         holiday = holiday_profile(db, user["id"])
+        snoopy_progress = db.execute(
+            "SELECT equipped_pet FROM snoopy_profile WHERE user_id = ?", (user["id"],)
+        ).fetchone()
+        snoopy_catches = db.execute(
+            """SELECT catch_id, quantity FROM snoopy_catches
+               WHERE user_id = ? ORDER BY first_caught_at, catch_id""",
+            (user["id"],),
+        ).fetchall()
         return {
             "id": user["id"],
             "username": user["username"],
@@ -1370,6 +1526,13 @@ class Handler(SimpleHTTPRequestHandler):
             "holiday": holiday,
             "equipped_text_color": holiday["equipped_text_color"],
             "unlocked_text_colors": holiday["unlocked_text_colors"],
+            "snoopy": {
+                "equipped_pet": snoopy_progress["equipped_pet"] if snoopy_progress else "",
+                "catches": [
+                    {"id": row["catch_id"], "quantity": row["quantity"]}
+                    for row in snoopy_catches
+                ],
+            },
         }
 
     def award_quest(self, db, user, quest):
@@ -1549,8 +1712,11 @@ class Handler(SimpleHTTPRequestHandler):
                             self.respond_error("Sign in to view your Holiday collection.", 401)
                             return
                         holiday = holiday_profile(db, user["id"])
+                        today = datetime.now(timezone.utc).date()
                         self.send_json(200, {
                             "profile": holiday,
+                            "fishing_journal": holiday_fishing_journal_payload(db, user["id"]),
+                            "daily_quests": holiday_daily_quests_payload(db, user["id"], today),
                             "shop": [
                                 {
                                     "id": item_id,
@@ -1732,6 +1898,7 @@ class Handler(SimpleHTTPRequestHandler):
                             "christmas": "Christmas",
                             "topps": "Topps",
                             "geometry-dash": "Geometry Dash",
+                            "college-football": "College Football",
                             "advent-calendar": "Advent Calendar",
                             "holiday-fishing": "Holiday fishing",
                             "holiday-shop": "Holiday shop",
@@ -1946,6 +2113,8 @@ class Handler(SimpleHTTPRequestHandler):
                                 "unlocked_rings": profile["unlocked_rings"],
                                 "completed_quests": completed_quests,
                                 "avatar_data": base64.b64encode(avatar).decode("ascii") if avatar else "",
+                                "snoopy_catches": profile["snoopy"]["catches"],
+                                "snoopy_pet": profile["snoopy"]["equipped_pet"],
                             },
                         })
                     elif path == "/api/emojis":
@@ -2159,6 +2328,8 @@ class Handler(SimpleHTTPRequestHandler):
                     equipped_ring = account.get("equipped_ring", "")
                     unlocked_rings = account.get("unlocked_rings", [])
                     completed_quests = account.get("completed_quests")
+                    snoopy_catches = account.get("snoopy_catches", [])
+                    snoopy_pet = account.get("snoopy_pet", "")
                     if (
                         not isinstance(rank, str)
                         or rank not in RANKS
@@ -2182,6 +2353,21 @@ class Handler(SimpleHTTPRequestHandler):
                         or not isinstance(completed_quests, list)
                         or any(not isinstance(item, str) or item not in QUEST_REWARDS for item in completed_quests)
                         or len(set(completed_quests)) != len(completed_quests)
+                        or not isinstance(snoopy_catches, list)
+                        or any(
+                            not isinstance(item, dict)
+                            or item.get("id") not in SNOOPY_CATCH_IDS
+                            or type(item.get("quantity")) is not int
+                            or item["quantity"] < 1
+                            for item in snoopy_catches
+                        )
+                        or len({
+                            item["id"] for item in snoopy_catches if isinstance(item, dict)
+                        }) != len(snoopy_catches)
+                        or not isinstance(snoopy_pet, str)
+                        or (snoopy_pet and snoopy_pet not in {
+                            item["id"] for item in snoopy_catches if isinstance(item, dict)
+                        })
                     ):
                         raise ValueError("The backup contains invalid account progress.")
                     avatar_value = account.get("avatar_data", "")
@@ -2209,7 +2395,10 @@ class Handler(SimpleHTTPRequestHandler):
                                 now if avatar_data else 0, user_id,
                             ),
                         )
-                        for table in ("user_ranks", "user_emojis", "user_rings", "quest_completions"):
+                        for table in (
+                            "user_ranks", "user_emojis", "user_rings", "quest_completions",
+                            "snoopy_catches", "snoopy_profile",
+                        ):
                             db.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
                     else:
                         salt = secrets.token_bytes(16)
@@ -2240,6 +2429,18 @@ class Handler(SimpleHTTPRequestHandler):
                     db.executemany(
                         "INSERT INTO quest_completions (user_id, quest, completed_at) VALUES (?, ?, ?)",
                         [(user_id, item, now) for item in completed_quests],
+                    )
+                    db.executemany(
+                        """INSERT INTO snoopy_catches
+                           (user_id, catch_id, quantity, first_caught_at) VALUES (?, ?, ?, ?)""",
+                        [
+                            (user_id, item["id"], item["quantity"], now)
+                            for item in snoopy_catches
+                        ],
+                    )
+                    db.execute(
+                        "INSERT INTO snoopy_profile (user_id, equipped_pet) VALUES (?, ?)",
+                        (user_id, snoopy_pet),
                     )
                     row = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
                     if restoring:
@@ -2730,9 +2931,50 @@ class Handler(SimpleHTTPRequestHandler):
                         self.respond_error("You have already claimed this Advent reward.", 409)
                         return
                     result = grant_advent_reward(db, user, day, int(time.time()))
+                    update_holiday_daily_quest(
+                        db, user["id"], "door", datetime.now(timezone.utc).date()
+                    )
                     updated_user = {**user, "fish_caught": user["fish_caught"] + ADVENT_REWARDS[day - 1]["grants"].get("fish_caught", 0)}
                     result["profile"] = self.profile_json(db, updated_user)
                     self.send_json(200, result)
+                elif path == "/api/holiday/quests/claim":
+                    user = self.current_user(db)
+                    if not user:
+                        self.respond_error("Sign in to claim your daily Holiday quest reward.", 401)
+                        return
+                    quest_id = body.get("quest_id")
+                    quest = HOLIDAY_DAILY_QUESTS.get(quest_id) if isinstance(quest_id, str) else None
+                    if not quest:
+                        raise ValueError("Choose a valid daily Holiday quest.")
+                    today = datetime.now(timezone.utc).date()
+                    if today.year != ADVENT_YEAR or today.month != 12 or not 1 <= today.day <= 25:
+                        self.respond_error("Daily Holiday quests are only available during Advent.", 409)
+                        return
+                    row = db.execute(
+                        """SELECT progress, claimed_at FROM holiday_daily_quests
+                           WHERE user_id = ? AND quest_date = ? AND quest_id = ?""",
+                        (user["id"], today.isoformat(), quest_id),
+                    ).fetchone()
+                    if not row or row["progress"] < quest["target"]:
+                        self.respond_error("Complete this daily quest before claiming its reward.", 409)
+                        return
+                    if row["claimed_at"]:
+                        self.respond_error("You have already claimed this daily quest reward.", 409)
+                        return
+                    now = int(time.time())
+                    db.execute(
+                        f"UPDATE holiday_progress SET {quest['reward_currency']} = {quest['reward_currency']} + ? WHERE user_id = ?",
+                        (quest["reward_amount"], user["id"]),
+                    )
+                    db.execute(
+                        """UPDATE holiday_daily_quests SET claimed_at = ?
+                           WHERE user_id = ? AND quest_date = ? AND quest_id = ?""",
+                        (now, user["id"], today.isoformat(), quest_id),
+                    )
+                    self.send_json(200, {
+                        "daily_quests": holiday_daily_quests_payload(db, user["id"], today),
+                        "profile": self.profile_json(db, user),
+                    })
                 elif path == "/api/thanksgiving/feast/cook":
                     user = self.current_user(db)
                     if not user:
@@ -2910,6 +3152,14 @@ class Handler(SimpleHTTPRequestHandler):
                         "UPDATE holiday_progress SET holiday_fish_caught = holiday_fish_caught + 1 WHERE user_id = ?",
                         (user["id"],),
                     )
+                    quest_date = datetime.now(timezone.utc).date()
+                    update_holiday_daily_quest(db, user["id"], "catch", quest_date)
+                    db.execute(
+                        """INSERT INTO holiday_fishing_journal
+                           (user_id, caught_id, caught_at, newly_unlocked)
+                           VALUES (?, ?, ?, ?)""",
+                        (user["id"], caught_id, now, int(newly_unlocked)),
+                    )
                     db.execute(
                         """INSERT INTO holiday_fish_cooldowns (user_id, fish_at) VALUES (?, ?)
                            ON CONFLICT(user_id) DO UPDATE SET fish_at=excluded.fish_at""",
@@ -2919,6 +3169,8 @@ class Handler(SimpleHTTPRequestHandler):
                     self.send_json(200, {
                         "caught": caught_id,
                         "newly_unlocked": newly_unlocked,
+                        "fishing_journal": holiday_fishing_journal_payload(db, user["id"]),
+                        "daily_quests": holiday_daily_quests_payload(db, user["id"], quest_date),
                         "profile": self.profile_json(db, updated_user),
                     })
                 elif path == "/api/holiday/text-color-fish":
@@ -3342,8 +3594,8 @@ class Handler(SimpleHTTPRequestHandler):
                         "home", "calendar", "browser-appearance", "chat", "notifications",
                         "settings", "seasonal", "profile", "trading", "emojis",
                         "turkey-fishing", "thanksgiving-feast", "admin", "report", "export",
-                        "updates", "christmas", "topps", "geometry-dash", "advent-calendar", "holiday-fishing",
-                        "holiday-shop", "text-color-fishing", "christmas-tree",
+                        "updates", "christmas", "topps", "geometry-dash", "college-football", "advent-calendar", "holiday-fishing",
+                        "holiday-shop", "text-color-fishing", "christmas-tree", "snoopy-fishing",
                     }
                     if app_id is not None and (not isinstance(app_id, str) or app_id not in allowed_apps):
                         self.respond_error("Choose a valid app for your online status.", 400)
@@ -3362,6 +3614,81 @@ class Handler(SimpleHTTPRequestHandler):
                             (user["id"], int(time.time()), app_id),
                         )
                     self.send_json(200, {"ok": True})
+                elif path == "/api/snoopy/fish":
+                    user = self.current_user(db)
+                    if not user:
+                        self.respond_error("Sign in before Snoopy Fishing.", 401)
+                        return
+                    if not snoopy_update_released():
+                        self.respond_error("Snoopy Fishing opens on December 10, 2026.", 423)
+                        return
+                    now = int(time.time())
+                    last_fish = db.execute(
+                        "SELECT fish_at FROM snoopy_fish_cooldowns WHERE user_id = ?",
+                        (user["id"],),
+                    ).fetchone()
+                    if last_fish and now - last_fish["fish_at"] < 3:
+                        self.respond_error("Please wait a moment before casting again.", 429)
+                        return
+                    caught_id = snoopy_catch_for_roll(secrets.randbelow(10_000))
+                    existing_catch = db.execute(
+                        "SELECT quantity FROM snoopy_catches WHERE user_id = ? AND catch_id = ?",
+                        (user["id"], caught_id),
+                    ).fetchone()
+                    new_discovery = existing_catch is None
+                    quantity = 1 if new_discovery else existing_catch["quantity"] + 1
+                    if new_discovery:
+                        db.execute(
+                            """INSERT INTO snoopy_catches
+                               (user_id, catch_id, quantity, first_caught_at) VALUES (?, ?, 1, ?)""",
+                            (user["id"], caught_id, now),
+                        )
+                    else:
+                        db.execute(
+                            """UPDATE snoopy_catches SET quantity = ?
+                               WHERE user_id = ? AND catch_id = ?""",
+                            (quantity, user["id"], caught_id),
+                        )
+                    db.execute(
+                        """INSERT INTO snoopy_profile (user_id, equipped_pet) VALUES (?, '')
+                           ON CONFLICT(user_id) DO NOTHING""",
+                        (user["id"],),
+                    )
+                    db.execute(
+                        """UPDATE snoopy_profile SET equipped_pet = ?
+                           WHERE user_id = ? AND equipped_pet = ''""",
+                        (caught_id, user["id"]),
+                    )
+                    db.execute(
+                        """INSERT INTO snoopy_fish_cooldowns (user_id, fish_at) VALUES (?, ?)
+                           ON CONFLICT(user_id) DO UPDATE SET fish_at=excluded.fish_at""",
+                        (user["id"], now),
+                    )
+                    self.send_json(200, {
+                        "caught": {"id": caught_id, "quantity": quantity},
+                        "new_discovery": new_discovery,
+                        "profile": self.profile_json(db, user),
+                    })
+                elif path == "/api/profile/snoopy-pet":
+                    user = self.current_user(db)
+                    if not user:
+                        self.respond_error("Sign in to choose your pet.", 401)
+                        return
+                    pet_id = body.get("pet_id")
+                    if not isinstance(pet_id, str) or pet_id not in SNOOPY_CATCH_IDS:
+                        raise ValueError("Choose a valid Snoopy Fishing catch as your pet.")
+                    if not db.execute(
+                        "SELECT 1 FROM snoopy_catches WHERE user_id = ? AND catch_id = ?",
+                        (user["id"], pet_id),
+                    ).fetchone():
+                        self.respond_error("Catch that friend before choosing it as your pet.", 403)
+                        return
+                    db.execute(
+                        """INSERT INTO snoopy_profile (user_id, equipped_pet) VALUES (?, ?)
+                           ON CONFLICT(user_id) DO UPDATE SET equipped_pet=excluded.equipped_pet""",
+                        (user["id"], pet_id),
+                    )
+                    self.send_json(200, {"user": self.profile_json(db, user)})
                 elif path == "/api/fish":
                     user = self.current_user(db)
                     if not user:
@@ -3905,8 +4232,184 @@ class AdminToolsTests(unittest.TestCase):
         with urlopen(request) as response:
             worker_source = response.read().decode("utf-8")
             self.assertEqual(response.headers.get("Service-Worker-Allowed"), "/")
-        self.assertIn("dayglow-shell-v13", worker_source)
+        self.assertIn("dayglow-shell-v15", worker_source)
         self.assertIn("if (typeof document === 'undefined')", worker_source)
+
+    def test_advent_rewards_can_be_claimed_once_on_the_scheduled_day(self):
+        class FixedDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 1, tzinfo=timezone.utc)
+
+        with patch.object(SERVER, "datetime", FixedDateTime):
+            status, calendar = self.request("/api/advent", token=self.member_token)
+            self.assertEqual(status, 200)
+            self.assertTrue(calendar["days"][0]["claimable"])
+
+            status, claimed = self.request(
+                "/api/advent/claim",
+                "POST",
+                {"day": 1},
+                self.member_token,
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(claimed["title"], "Holiday fishing")
+            self.assertIn("holiday_fishing", claimed["profile"]["holiday"]["apps_unlocked"])
+            self.assertEqual(claimed["profile"]["fish_caught"], 10)
+
+            status, duplicate = self.request(
+                "/api/advent/claim",
+                "POST",
+                {"day": 1},
+                self.member_token,
+            )
+            self.assertEqual(status, 409)
+            self.assertIn("already claimed", duplicate["error"])
+
+    def test_advent_rewards_cannot_be_claimed_early_or_late(self):
+        for today, day in ((date(2026, 12, 1), 2), (date(2026, 12, 2), 1)):
+            with self.subTest(today=today, day=day):
+                class FixedDateTime(datetime):
+                    @classmethod
+                    def now(cls, tz=None):
+                        return datetime.combine(today, datetime.min.time(), timezone.utc)
+
+                with patch.object(SERVER, "datetime", FixedDateTime):
+                    status, result = self.request(
+                        "/api/advent/claim",
+                        "POST",
+                        {"day": day},
+                        self.member_token,
+                    )
+
+                self.assertEqual(status, 409)
+                self.assertIn("only be claimed on their calendar day", result["error"])
+                with SERVER.connect() as db:
+                    claims = db.execute(
+                        "SELECT day FROM advent_claims WHERE user_id = ? AND year = ?",
+                        (self.member_id, SERVER.ADVENT_YEAR),
+                    ).fetchall()
+                self.assertEqual(claims, [])
+
+    def test_holiday_fishing_rewards_persist_in_the_saved_profile(self):
+        class FixedDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 1, tzinfo=timezone.utc)
+
+        with patch.object(SERVER, "datetime", FixedDateTime):
+            status, _ = self.request(
+                "/api/advent/claim",
+                "POST",
+                {"day": 1},
+                self.member_token,
+            )
+            self.assertEqual(status, 200)
+
+            with patch.object(SERVER.secrets, "randbelow", return_value=0):
+                status, catch = self.request(
+                    "/api/holiday/fish",
+                    "POST",
+                    {},
+                    self.member_token,
+                )
+            self.assertEqual(status, 200)
+            self.assertEqual(catch["caught"], "candy_cane")
+            self.assertEqual(catch["profile"]["holiday"]["candy_canes"], 1)
+
+            with SERVER.connect() as db:
+                db.execute(
+                    "UPDATE holiday_fish_cooldowns SET fish_at = 0 WHERE user_id = ?",
+                    (self.member_id,),
+                )
+            with patch.object(SERVER.secrets, "randbelow", return_value=9_750):
+                status, catch = self.request(
+                    "/api/holiday/fish",
+                    "POST",
+                    {},
+                    self.member_token,
+                )
+            self.assertEqual(status, 200)
+            self.assertEqual(catch["caught"], "snow_ring")
+
+            status, saved = self.request("/api/holiday", token=self.member_token)
+            self.assertEqual(status, 200)
+            self.assertEqual(saved["profile"]["candy_canes"], 1)
+            _, account = self.request("/api/auth/me", token=self.member_token)
+            self.assertIn("snow", account["user"]["unlocked_rings"])
+
+    def test_daily_holiday_quests_and_fishing_journal_persist(self):
+        class FixedDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 1, tzinfo=timezone.utc)
+
+        with patch.object(SERVER, "datetime", FixedDateTime):
+            status, _ = self.request(
+                "/api/advent/claim",
+                "POST",
+                {"day": 1},
+                self.member_token,
+            )
+            self.assertEqual(status, 200)
+
+            status, holiday = self.request("/api/holiday", token=self.member_token)
+            self.assertEqual(status, 200)
+            quests = {quest["id"]: quest for quest in holiday["daily_quests"]}
+            self.assertEqual(quests["open_door"]["progress"], 1)
+            self.assertEqual(quests["holiday_catches"]["progress"], 0)
+            status, _ = self.request(
+                "/api/holiday/quests/claim",
+                "POST",
+                {"quest_id": "holiday_catches"},
+                self.member_token,
+            )
+            self.assertEqual(status, 409)
+
+            status, reward = self.request(
+                "/api/holiday/quests/claim",
+                "POST",
+                {"quest_id": "open_door"},
+                self.member_token,
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(reward["profile"]["holiday"]["candy_canes"], 2)
+            status, _ = self.request(
+                "/api/holiday/quests/claim",
+                "POST",
+                {"quest_id": "open_door"},
+                self.member_token,
+            )
+            self.assertEqual(status, 409)
+
+            with patch.object(SERVER.secrets, "randbelow", return_value=0):
+                for _ in range(3):
+                    with SERVER.connect() as db:
+                        db.execute(
+                            "UPDATE holiday_fish_cooldowns SET fish_at = 0 WHERE user_id = ?",
+                            (self.member_id,),
+                        )
+                    status, result = self.request(
+                        "/api/holiday/fish",
+                        "POST",
+                        {},
+                        self.member_token,
+                    )
+                    self.assertEqual(status, 200)
+            self.assertEqual(result["daily_quests"][1]["progress"], 3)
+            self.assertEqual(result["fishing_journal"]["counts"]["candy_cane"], 3)
+
+            status, reward = self.request(
+                "/api/holiday/quests/claim",
+                "POST",
+                {"quest_id": "holiday_catches"},
+                self.member_token,
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(reward["profile"]["holiday"]["gummy_bears"], 1)
+            status, holiday = self.request("/api/holiday", token=self.member_token)
+            self.assertEqual(status, 200)
+            self.assertEqual(holiday["fishing_journal"]["counts"]["candy_cane"], 3)
 
     def test_rewards_are_admin_only_and_keep_a_rank(self):
         self.assertEqual(self.request("/api/admin/rewards", token=self.member_token)[0], 403)
@@ -4024,6 +4527,73 @@ class AdminToolsTests(unittest.TestCase):
         self.assertTrue(rings["cookie"]["available"])
         self.assertFalse(rings["snow"]["available"])
         self.assertFalse(rings["north_star"]["available"])
+
+    def test_snoopy_fishing_release_odds_and_profile_keepsakes(self):
+        self.assertEqual(sum(weight for _, weight in SERVER.SNOOPY_CATCH_WEIGHTS), 10_000)
+        expected_rolls = {
+            0: "cat",
+            4_999: "cat",
+            5_000: "dog",
+            7_999: "dog",
+            8_000: "turtle",
+            9_199: "turtle",
+            9_200: "fish",
+            9_699: "fish",
+            9_700: "rufus",
+            9_949: "rufus",
+            9_950: "woodstock",
+            9_989: "woodstock",
+            9_990: "snoopy",
+            9_999: "snoopy",
+        }
+        for roll, catch_id in expected_rolls.items():
+            with self.subTest(roll=roll):
+                self.assertEqual(SERVER.snoopy_catch_for_roll(roll), catch_id)
+        self.assertFalse(SERVER.snoopy_update_released(datetime(2026, 12, 9, 23, 59, tzinfo=timezone.utc)))
+        self.assertTrue(SERVER.snoopy_update_released(datetime(2026, 12, 10, tzinfo=timezone.utc)))
+
+        with patch.object(SERVER, "snoopy_update_released", return_value=False):
+            status, _ = self.request("/api/snoopy/fish", "POST", {}, self.member_token)
+        self.assertEqual(status, 423)
+
+        with patch.object(SERVER, "snoopy_update_released", return_value=True), patch.object(
+            SERVER.secrets, "randbelow", return_value=9_990
+        ):
+            status, result = self.request("/api/snoopy/fish", "POST", {}, self.member_token)
+        self.assertEqual(status, 200)
+        self.assertEqual(result["caught"], {"id": "snoopy", "quantity": 1})
+        self.assertTrue(result["new_discovery"])
+        self.assertEqual(result["profile"]["snoopy"]["equipped_pet"], "snoopy")
+        self.assertEqual(result["profile"]["snoopy"]["catches"], [{"id": "snoopy", "quantity": 1}])
+
+        status, _ = self.request(
+            "/api/profile/snoopy-pet",
+            "POST",
+            {"pet_id": "cat"},
+            self.member_token,
+        )
+        self.assertEqual(status, 403)
+        status, result = self.request(
+            "/api/profile/snoopy-pet",
+            "POST",
+            {"pet_id": "snoopy"},
+            self.member_token,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(result["user"]["snoopy"]["equipped_pet"], "snoopy")
+        status, backup = self.request("/api/account/export", token=self.member_token)
+        self.assertEqual(status, 200)
+        self.assertEqual(backup["account"]["snoopy_pet"], "snoopy")
+        self.assertEqual(backup["account"]["snoopy_catches"], [{"id": "snoopy", "quantity": 1}])
+        status, restored = self.request(
+            "/api/account/import",
+            "POST",
+            {"backup": backup, "password": ""},
+            self.member_token,
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(restored["user"]["snoopy"]["catches"], [{"id": "snoopy", "quantity": 1}])
+        self.assertEqual(restored["user"]["snoopy"]["equipped_pet"], "snoopy")
 
     def test_thanksgiving_feast_rewards_once_after_all_correct_dishes(self):
         eastern = ZoneInfo("America/New_York")
